@@ -64,3 +64,18 @@ Write a deterministic Node + `pngjs` pipeline that:
 4. Crops every part to its tight alpha bounding box with `pad = 8px` (prevents WebGL linear sampling edge bleed).
 5. Emits `public/model/parts/<id>.png` and `public/model/rig.json` with exact `bounds`, normalized `pivot`, `meshCols`, `meshRows`, `zIndex`, and relative `./model/parts/<id>.png` paths.
 6. Verify extracted parts by compositing them in `zIndex` order to a sanity PNG and inspecting with `read_file` before writing renderer code.
+
+## 5. Production Pitfalls & Field Lessons (拆件与修图避坑指南)
+1. **Native Transparent PNG > Chroma Key (`原生透明 PNG 优先`)**:
+   - When using Nano Banana 3 via `gflow-cli` or web UI, explicitly request `.png` output with a transparent background first. Direct RGBA output eliminates green-fringe spill and dirty grey artifacts on light purple hair strands, pure white collars, and fine star charms; reserve `#00FF00` chroma-key matte extraction strictly as a fallback.
+2. **Single-Owner Seam Line Rule (`边界线单一归属原则`)**:
+   - The outline dividing two adjacent moving parts must live on **only one layer**. For shoulder/arm separation, keep the axilla (underarm) crease line exclusively on the torso (`body_inner` / `body_chest`), strip the crease stroke from the upper arms (`arm_L/R`), extend clean skin/sleeve pixels upward, and anchor arm rotation pivots at the upper shoulder-sleeve joint to eliminate black seam lines and gaps.
+3. **Generous Under-Layer Inpaint & Zero Ghost Silhouettes (`下层过饱和补全与去剪影残片`)**:
+   - Always over-inpaint occluded areas behind moving layers (`face_base` width behind eyes/cheeks, `hair_bangs_center` edges under cheek bangs, `body_abdomen` above waist/under bust, `skirt_back` behind thighs, and `back_hair` behind neck/torso).
+   - Inspect `back_hair` and `hair_side_L/R` strictly for residual bangs or body-silhouette cutouts; stack side outer curls (`back_hair_L/R`) cleanly in front of `back_hair` with zero silhouette holes.
+4. **Semantic Generation vs. Deterministic Scripts (`生图补全与脚本微调分工`)**:
+   - Delegate heavy occlusion inpainting (occluded rear skirts, abdomen under bust, missing central bangs) and clean charm isolation to Flow / image generation models rather than manual pixel smudging.
+   - Use deterministic Python/Node scripts + visual contact sheets (`*_grid.png`, `inspect_*.png`) for 1px pivot/position nudges, eye sclera/iris pixel-protective splitting, and unified mouth-kit reuse across expressions.
+5. **Charm Orientation & Multi-Mouth Alignment (`挂饰垂向与嘴型对齐`)**:
+   - Keep all dangling charms (`star_charm_*`) naturally vertical at rest, align connecting rings cleanly onto garment tips, and bind head hairpins (`star_hairpin`) to cheek bangs rather than the static skull base.
+   - Verify open-mouth Y placement and pout/open blend weights so sleepy/pout transitions never show ghost double-lips.

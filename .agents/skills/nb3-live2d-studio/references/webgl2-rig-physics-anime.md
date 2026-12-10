@@ -32,6 +32,18 @@ Initialize WebGL2 with `{ alpha: true, antialias: true, stencil: true, premultip
 2. Synchronize lower-lid smile lift (`-4.2px` upward curve on `lashes_lower` and `sclera` bottom edge) so happy expressions look natural at all angles.
 3. Clamp demo/showcase head poses to natural human ranges (`|AngleX| <= 20°`, `|AngleY| <= 15°`, `|AngleZ| <= 12°`).
 
+### Pitfall C: Limit-Wall Deadlock & Stiff Single-Piece Cloth/Hair (`撞墙卡滞与整片生硬`)
+**Symptom**: Skirts or long hair freeze against max sway limits during rapid motion, swing like rigid cardboard, or snap sharply at zero-crossings during cyclic step motions.
+**Root Cause**: Hard `clamp(pos, -limit, limit)` blocks position without canceling outward acceleration/velocity; single-chain cloth/hair moves monolithically; `Math.abs(sin)` creates a sharp V-cusp at zero-crossings.
+**Fix**:
+1. **Cushion Zone + Wall Velocity Zeroing (`bezierWarp.ts`)**: Keep `100%` unattenuated motion inside the free zone (e.g., `±1.25`), smoothly decay outward drive acceleration quadratically to zero while ramping inward restoring tension across a buffer band (`±1.25..±1.35`), and zero outward velocity immediately on wall contact.
+2. **2-Stage Soft Cloth & Layered Back-Hair Parallax (`physics.ts`)**: Split heavy skirts into mid + hem chains (`ParamSkirtSway` / `ParamSkirtSway2`) and separate outer back-hair wings (`hairBackWingRChain` / `hairBackWingLChain`) with distinct depth parallax (matching rotation signs so wings do not cancel head/body swing).
+3. **Zero-Bias Gravity Charms & `sin²` Curves**: Drive vertical dangling charms with zero-static-bias pendulums (never tilt with head/body yaw bias), and replace `Math.abs(sin(t))` with `sin(t) * sin(t)` for silky rhythmic leg/skirt bounce.
+
+### Pitfall D: Asymmetric Eye Gaze Clamp (`瞳孔外眼角行程不足`)
+**Symptom**: Looking sideways pushes the inner iris cleanly to the nose-bridge margin while the outer iris stops short of the outer eye corner.
+**Fix**: Keep a conservative inner-corner bound (e.g., `5.2 * scale`) to prevent sclera clipping, while giving the outer eye corner slightly more travel (`Math.min(9.5, 12.2 * scale)`).
+
 ## 4. Authentic Anime Rendering Conventions (二次元视觉协调)
 Real anime & commercial VTuber models intentionally break strict 3D occlusion to keep expressions readable through bangs:
 1. **透眉 (Translucent Brows Over Bangs)**: After drawing `hair_bangs`, draw a second pass of `brow_L` and `brow_R` on top of bangs at **`alpha = 0.68`** so raised/furrowed brows always read cleanly.
