@@ -88,6 +88,7 @@ const EMPTY_CAPABILITIES: RigCapabilities = {
   headFins: false,
   catEars: false,
   starryEyes: false,
+  articulatedLegs: false,
 };
 
 const DEFAULT_PHYSICS_CONFIG: PhysicsConfig = {
@@ -187,7 +188,11 @@ function parseInitialQuery() {
   const charId = matchedPack ? matchedPack.id : DEFAULT_CHARACTER_ID;
   const modeRaw = sp.get('mode');
   const mode: TrackingMode =
-    modeRaw === 'demo' || modeRaw === 'webcam' || modeRaw === 'manual' || modeRaw === 'cursor'
+    modeRaw === 'demo' ||
+    modeRaw === 'sway' ||
+    modeRaw === 'webcam' ||
+    modeRaw === 'manual' ||
+    modeRaw === 'cursor'
       ? modeRaw
       : obsMode
         ? 'webcam'
@@ -908,6 +913,30 @@ export function App() {
         working.ParamEyeBallY = cy * 0.75;
         working.ParamArmL = -cx * 0.14 + cy * 0.08;
         working.ParamArmR = cx * 0.14 + cy * 0.08;
+      } else if (mode === 'sway') {
+        // 优雅左右摆步摇晃：双腿交替步态 + 反扭重心转移 + 双臂与头部跟随摇摆（裙摆/飘带顺滑不撞墙）
+        const tSec = now / 1000;
+        const phase = tSec * 2.55;
+        const sway = Math.sin(phase);
+        const bounce = Math.cos(phase * 2);
+
+        working.ParamLegStep = sway * 0.92;
+        working.ParamLegSpread = 0.08 + Math.sin(phase) * Math.sin(phase) * 0.14;
+
+        working.ParamBodyAngleZ = sway * 5.8;
+        working.ParamBodyAngleX = -sway * 4.2;
+        working.ParamBodyAngleY = bounce * 2.6;
+
+        const armWave = Math.sin(phase - 0.36);
+        const armLift = (0.5 + 0.5 * bounce) * 0.14;
+        working.ParamArmL = armWave * 0.68 + armLift;
+        working.ParamArmR = -armWave * 0.68 + armLift;
+
+        working.ParamAngleZ = Math.sin(phase - 0.3) * 12.5;
+        working.ParamAngleX = Math.sin(phase - 0.22) * 10.0;
+        working.ParamAngleY = Math.cos(phase * 2 - 0.35) * 5.8;
+        working.ParamEyeBallX = Math.sin(phase - 0.18) * 0.38;
+        working.ParamEyeBallY = Math.cos(phase * 2 - 0.35) * 0.16;
       } else if (mode === 'demo') {
         const tSec = now / 1000;
         working.ParamAngleX = Math.sin(tSec * 0.92) * 16 + Math.sin(tSec * 0.37) * 4;
@@ -1348,11 +1377,14 @@ export function App() {
       });
     }
     if (
-      (trackingModeRef.current === 'cursor' || trackingModeRef.current === 'demo') &&
+      (trackingModeRef.current === 'cursor' ||
+        trackingModeRef.current === 'demo' ||
+        trackingModeRef.current === 'sway') &&
       (id.startsWith('ParamAngle') ||
         id.startsWith('ParamBody') ||
         id.startsWith('ParamEyeBall') ||
-        id.startsWith('ParamArm'))
+        id.startsWith('ParamArm') ||
+        id.startsWith('ParamLeg'))
     ) {
       handleChangeMode('manual');
     }

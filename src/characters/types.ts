@@ -64,6 +64,7 @@ export interface RigCapabilities {
   readonly headFins: boolean;
   readonly catEars: boolean;
   readonly starryEyes: boolean;
+  readonly articulatedLegs: boolean;
 }
 
 /** Normalized schema-2 RigManifest with guaranteed pixel-space anchors and part pivots. */

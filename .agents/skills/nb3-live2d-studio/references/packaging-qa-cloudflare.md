@@ -10,11 +10,13 @@ Ensure the built `dist/` folder works on any static host or subpath with zero ex
 ## 2. Playwright Visual QA Protocol
 Never ship without inspecting rendered WebGL screenshots on both desktop and mobile viewports.
 
-Launch Playwright Chromium with hardware/ANGLE WebGL flags:
+Launch Playwright Chromium with hardware/ANGLE WebGL flags appropriate for the host OS:
 ```js
+const angleBackend =
+  process.platform === 'darwin' ? 'metal' : process.platform === 'win32' ? 'd3d11' : 'swiftshader';
 const browser = await chromium.launch({
   headless: true,
-  args: ['--use-gl=angle', '--use-angle=metal', '--enable-webgl', '--ignore-gpu-blocklist'],
+  args: ['--use-gl=angle', `--use-angle=${angleBackend}`, '--enable-webgl', '--ignore-gpu-blocklist'],
 });
 ```
 
@@ -41,11 +43,19 @@ Expose an inert demo bridge in `App.tsx` (`window.__studioDemo.setMockTracking /
 ## 4. Static Archive & Cloudflare Workers Static Assets Deployment
 
 ### A. Build & Clean Static Archive
+macOS / Linux (`bash`/`zsh`):
 ```bash
 npm run build
 find dist -name '.DS_Store' -delete
 rm -f <project-name>-static.zip
 (cd dist && zip -qr ../<project-name>-static.zip .)
+```
+
+Windows (PowerShell):
+```powershell
+npm run build
+Get-ChildItem -Path dist -Filter '.DS_Store' -Recurse -Force -ErrorAction SilentlyContinue | Remove-Item -Force
+Compress-Archive -Path dist\* -DestinationPath <project-name>-static.zip -Force
 ```
 
 ### B. `config/wrangler.jsonc` Template (Workers Static Assets — Not Legacy Pages)
@@ -75,11 +85,19 @@ Always use **Cloudflare Workers Static Assets** with current `compatibility_date
    npx -y wrangler deploy --config config/wrangler.jsonc --dry-run
    npm run deploy
    ```
-3. Smoke-test live endpoints (in `zsh`, **never** name a loop variable `path` because it shadows `$PATH`!):
-   ```bash
-   for p in "" "model/rig.json" "model/parts/face_base.png" "mediapipe/face_landmarker.task"; do
-     code=$(curl -s -o /dev/null -w "%{http_code}" "https://<worker-url>/${p}")
-     echo "/${p} -> HTTP ${code}"
-   done
-   ```
+3. Smoke-test live endpoints:
+   - macOS / Linux (`zsh` — **never** name a loop variable `path` because it shadows `$PATH`!):
+     ```bash
+     for p in "" "model/rig.json" "model/parts/face_base.png" "mediapipe/face_landmarker.task"; do
+       code=$(curl -s -o /dev/null -w "%{http_code}" "https://<worker-url>/${p}")
+       echo "/${p} -> HTTP ${code}"
+     done
+     ```
+   - Windows (PowerShell):
+     ```powershell
+     foreach ($p in @("", "model/rig.json", "model/parts/face_base.png", "mediapipe/face_landmarker.task")) {
+       $resp = Invoke-WebRequest -Uri "https://<worker-url>/$p" -Method Head -UseBasicParsing
+       Write-Output "/$p -> HTTP $($resp.StatusCode)"
+     }
+     ```
 4. Confirm every critical asset returns `HTTP 200` and the live HTML references the latest Vite asset hash.

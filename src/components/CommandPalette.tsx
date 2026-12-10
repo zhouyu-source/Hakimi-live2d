@@ -10,6 +10,7 @@ import {
   Mic,
   Moon,
   MousePointer2,
+  Music,
   PanelRight,
   Redo2,
   RotateCcw,
@@ -194,6 +195,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = React.memo(
       // 2. Modes & Privacy Face Tracking
       const modeSpecs: Array<{ id: TrackingMode; kw: string; icon: React.ReactNode }> = [
         { id: 'cursor', kw: 'cursor follow 光标 跟随 鼠标 视线', icon: <MousePointer2 className="w-4 h-4" /> },
+        { id: 'sway', kw: 'sway step dance 摆步 摇晃 跳舞 双腿', icon: <Music className="w-4 h-4" /> },
         { id: 'demo', kw: 'demo showcase 演示 自动 播放', icon: <Sparkles className="w-4 h-4" /> },
         { id: 'webcam', kw: 'webcam camera track face 面捕 摄像头 追踪', icon: <Video className="w-4 h-4" /> },
         { id: 'manual', kw: 'manual sliders 手动 滑块 调参', icon: <SlidersHorizontal className="w-4 h-4" /> },

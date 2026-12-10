@@ -677,9 +677,32 @@ export function PetApp() {
         }
       }
 
-      // 2. Global cursor follow or demo curve when webcam isn't actively driving head
+      // 2. Global cursor follow, sway step or demo curve when webcam isn't actively driving head
       if (!faceApplied) {
-        if (mode === 'demo') {
+        if (mode === 'sway') {
+          const tSec = now / 1000;
+          const phase = tSec * 2.55;
+          const sway = Math.sin(phase);
+          const bounce = Math.cos(phase * 2);
+
+          working.ParamLegStep = sway * 0.92;
+          working.ParamLegSpread = 0.08 + Math.sin(phase) * Math.sin(phase) * 0.14;
+
+          working.ParamBodyAngleZ = sway * 5.8;
+          working.ParamBodyAngleX = -sway * 4.2;
+          working.ParamBodyAngleY = bounce * 2.6;
+
+          const armWave = Math.sin(phase - 0.36);
+          const armLift = (0.5 + 0.5 * bounce) * 0.14;
+          working.ParamArmL = armWave * 0.68 + armLift;
+          working.ParamArmR = -armWave * 0.68 + armLift;
+
+          working.ParamAngleZ = Math.sin(phase - 0.3) * 12.5;
+          working.ParamAngleX = Math.sin(phase - 0.22) * 10.0;
+          working.ParamAngleY = Math.cos(phase * 2 - 0.35) * 5.8;
+          working.ParamEyeBallX = Math.sin(phase - 0.18) * 0.38;
+          working.ParamEyeBallY = Math.cos(phase * 2 - 0.35) * 0.16;
+        } else if (mode === 'demo') {
           const tSec = now / 1000;
           working.ParamAngleX = Math.sin(tSec * 0.92) * 16 + Math.sin(tSec * 0.37) * 4;
           working.ParamAngleY = Math.sin(tSec * 1.2) * 8;

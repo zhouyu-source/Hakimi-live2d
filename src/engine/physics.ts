@@ -19,7 +19,7 @@ import { MultiPendulumChain } from './bezierWarp';
  */
 export class Live2DPhysicsEngine {
   private hairFrontChain = new MultiPendulumChain([
-    { length: 0.8, reaction: 0.95, damping: 6.4, stiffness: 52, scale: 1.0 },
+    { length: 0.84, reaction: 1.08, damping: 5.4, stiffness: 48, scale: 1.04 },
   ]);
 
   private hairSideChain = new MultiPendulumChain([
@@ -30,6 +30,17 @@ export class Live2DPhysicsEngine {
   private hairBackChain = new MultiPendulumChain([
     { length: 1.15, reaction: 0.92, damping: 5.0, stiffness: 38, scale: 0.85 },
     { length: 1.45, reaction: 1.1, damping: 4.0, stiffness: 30, scale: 1.15 },
+  ]);
+
+  // Independent lighter curly wing chains (distinct resonant frequencies + graceful flutter without over-flying)
+  private hairBackWingRChain = new MultiPendulumChain([
+    { length: 0.88, reaction: 1.05, damping: 3.9, stiffness: 46, scale: 0.85 },
+    { length: 1.18, reaction: 1.12, damping: 3.2, stiffness: 36, scale: 1.0 },
+  ]);
+
+  private hairBackWingLChain = new MultiPendulumChain([
+    { length: 1.02, reaction: 1.02, damping: 3.6, stiffness: 40, scale: 0.85 },
+    { length: 1.34, reaction: 1.08, damping: 3.0, stiffness: 31, scale: 1.0 },
   ]);
 
   private ahogeChain = new MultiPendulumChain([
@@ -52,13 +63,29 @@ export class Live2DPhysicsEngine {
     { length: 0.45, reaction: 1.5, damping: 5.8, stiffness: 120, scale: 1.0 },
   ]);
 
+  // 2-Stage Coupled Soft Pleated Skirt Cloth Chain (mid pleats -> lagging ruffled hem S-wave!)
   private skirtChain = new MultiPendulumChain([
-    { length: 1.45, reaction: 0.95, damping: 4.3, stiffness: 32, scale: 1.05 },
+    { length: 1.18, reaction: 0.66, damping: 4.6, stiffness: 36, scale: 0.86 },
+    { length: 1.52, reaction: 0.84, damping: 3.6, stiffness: 25, scale: 1.02 },
   ]);
 
   private ribbonChain = new MultiPendulumChain([
-    { length: 1.1, reaction: 1.15, damping: 3.8, stiffness: 34, scale: 0.85 },
-    { length: 1.4, reaction: 1.35, damping: 3.1, stiffness: 26, scale: 1.2 },
+    { length: 1.15, reaction: 0.96, damping: 4.1, stiffness: 30, scale: 0.98 },
+    { length: 1.45, reaction: 1.08, damping: 3.6, stiffness: 24, scale: 1.12 },
+  ]);
+
+  // Independent Gravity-Vertical Star Charm Pendulums (zero static gaze/body-turn angle bias!)
+  // Driven purely by inertial anchor velocity so charms always settle straight downward even while looking left/right.
+  private charmSkirtChain = new MultiPendulumChain([
+    { length: 0.78, reaction: 1.25, damping: 2.35, stiffness: 36, scale: 1.0 },
+  ]);
+
+  private charmRibbonChain = new MultiPendulumChain([
+    { length: 0.92, reaction: 1.3, damping: 2.1, stiffness: 30, scale: 1.0 },
+  ]);
+
+  private charmLegChain = new MultiPendulumChain([
+    { length: 0.64, reaction: 1.2, damping: 2.55, stiffness: 42, scale: 1.0 },
   ]);
 
   private whaleTailChain = new MultiPendulumChain([
@@ -75,6 +102,10 @@ export class Live2DPhysicsEngine {
   private prevGazeX = 0;
   private prevGazeY = 0;
   private prevEyeOpen = 1;
+  private prevSkirtSway = 0;
+  private prevRibbonSway = 0;
+  private prevLegSpread = 0;
+  private prevLegStep = 0;
   private prevInitialized = false;
 
   private elapsed = 0;
@@ -87,6 +118,8 @@ export class Live2DPhysicsEngine {
     this.hairFrontChain.reset();
     this.hairSideChain.reset();
     this.hairBackChain.reset();
+    this.hairBackWingRChain.reset();
+    this.hairBackWingLChain.reset();
     this.ahogeChain.reset();
     this.catEarChain.reset();
     this.eyeJellyXChain.reset();
@@ -94,7 +127,14 @@ export class Live2DPhysicsEngine {
     this.lashWiggleChain.reset();
     this.skirtChain.reset();
     this.ribbonChain.reset();
+    this.charmSkirtChain.reset();
+    this.charmRibbonChain.reset();
+    this.charmLegChain.reset();
     this.whaleTailChain.reset();
+    this.prevSkirtSway = 0;
+    this.prevRibbonSway = 0;
+    this.prevLegSpread = 0;
+    this.prevLegStep = 0;
     this.prevInitialized = false;
     this.blinkPhase = -1;
     this.blinkTimer = 2.2;
@@ -164,6 +204,8 @@ export class Live2DPhysicsEngine {
         this.prevGazeX = out.ParamEyeBallX;
         this.prevGazeY = out.ParamEyeBallY;
         this.prevEyeOpen = avgEyeOpen;
+        this.prevLegSpread = out.ParamLegSpread ?? 0;
+        this.prevLegStep = out.ParamLegStep ?? 0;
         this.prevInitialized = true;
       }
       const vx = (out.ParamAngleX - this.prevAngleX) / dt;
@@ -187,11 +229,11 @@ export class Live2DPhysicsEngine {
       const headGravityTilt = (-out.ParamAngleZ / 30) * 0.72 + (-out.ParamBodyAngleZ / 15) * 0.35;
       const hairImpulse = (-vx * 0.017 - vz * 0.025 - vbz * 0.032) * 16;
 
-      // Front Bangs
+      // Front Bangs (balanced soft sway — natural without over-swinging)
       this.hairFrontChain.stepInto(
         dt,
-        headGravityTilt * 0.68 + breeze1 * 0.75,
-        hairImpulse * 0.85,
+        headGravityTilt * 0.78 + breeze1 * 0.85,
+        hairImpulse * 0.96,
         kMult,
         dMult,
         this.stageScratch
@@ -210,7 +252,7 @@ export class Live2DPhysicsEngine {
       out.ParamHairSide1 = this.stageScratch[0];
       out.ParamHairSide2 = this.stageScratch[1];
 
-      // Back Hair 2-Stage Coupled Chain
+      // Back Hair Center Core 2-Stage Coupled Chain
       this.hairBackChain.stepInto(
         dt,
         headGravityTilt * 0.92 - (out.ParamAngleX / 30) * 0.25 + breeze2,
@@ -221,6 +263,35 @@ export class Live2DPhysicsEngine {
       );
       out.ParamHairBack1 = this.stageScratch[0];
       out.ParamHairBack2 = this.stageScratch[1];
+
+      // Independent Left/Right Outer Curly Hair Wings (distinct frequencies & asymmetric flutter)
+      const breezeWingR = Math.sin(this.elapsed * 1.92 + 0.4) * 0.062 + Math.sin(this.elapsed * 3.35) * 0.02;
+      const breezeWingL = Math.sin(this.elapsed * 1.64 + 2.15) * 0.062 + Math.sin(this.elapsed * 2.95 + 1.1) * 0.02;
+      const wingBaseImp = (-vx * 0.02 - vz * 0.025 - vbx * 0.022 - vbz * 0.028) * 13;
+      const wingRImp = wingBaseImp * (wingBaseImp < 0 ? 1.22 : 0.92);
+      const wingLImp = wingBaseImp * (wingBaseImp > 0 ? 1.22 : 0.92);
+
+      this.hairBackWingRChain.stepInto(
+        dt,
+        headGravityTilt * 0.82 - (out.ParamAngleX / 30) * 0.16 + breezeWingR,
+        wingRImp,
+        kMult * 0.96,
+        dMult * 0.92,
+        this.stageScratch
+      );
+      out.ParamHairBackWingR1 = this.stageScratch[0];
+      out.ParamHairBackWingR2 = this.stageScratch[1];
+
+      this.hairBackWingLChain.stepInto(
+        dt,
+        headGravityTilt * 0.82 - (out.ParamAngleX / 30) * 0.16 + breezeWingL,
+        wingLImp,
+        kMult * 0.92,
+        dMult * 0.90,
+        this.stageScratch
+      );
+      out.ParamHairBackWingL1 = this.stageScratch[0];
+      out.ParamHairBackWingL2 = this.stageScratch[1];
 
       // Bouncy Ahoge reacts delightfully to nods, head rolls, breathing & happy emotions!
       const happyPerk = ((out.ParamEyeLSmile + out.ParamEyeRSmile) * 0.5) * 0.2;
@@ -254,29 +325,61 @@ export class Live2DPhysicsEngine {
       this.lashWiggleChain.stepInto(dt, 0, lashImpulse, 1.0, 1.0, this.stageScratch);
       out.ParamLashWiggle = this.stageScratch[0];
 
-      // Pleated Skirt Heavy Cloth Sway (driven by body turn, lean, and head follow-through)
-      const bodyGravityTilt = (-out.ParamBodyAngleZ / 12) * 0.85 + (-out.ParamBodyAngleX / 15) * 0.25;
-      const clothImpulse = (-vbx * 0.042 - vbz * 0.055 - vx * 0.008) * 18 * clothMult;
+      // Pleated Skirt 2-Stage Soft Cloth Sway (mid pleats -> cascading lagging hem S-wave!)
+      const vLegStep = ((out.ParamLegStep ?? 0) - this.prevLegStep) / dt;
+      const bodyGravityTilt = (-out.ParamBodyAngleZ / 12) * 0.65 + (-out.ParamBodyAngleX / 15) * 0.18;
+      const clothImpulse = (-vbx * 0.042 - vbz * 0.055 - vx * 0.008 - vLegStep * 0.14) * 18 * clothMult;
+      const skirtImpulse = Math.tanh((clothImpulse * 0.56) / 80) * 80;
       this.skirtChain.stepInto(
         dt,
         (bodyGravityTilt + breeze2 * 0.65) * clothMult,
-        clothImpulse,
-        kMult * 0.9,
+        skirtImpulse,
+        kMult * 0.92,
         dMult,
         this.stageScratch
       );
-      out.ParamSkirtSway = this.stageScratch[0];
+      const skirtMid = this.stageScratch[0];
+      const skirtHem = this.stageScratch[1];
+      out.ParamSkirtSway = skirtMid;
+      out.ParamSkirtSway2 = skirtHem;
 
       // Dangling Tech Ribbons & Hip Pouch 2-Stage Chain
+      const ribbonImpulse = Math.tanh((clothImpulse * 0.76) / 100) * 100;
       this.ribbonChain.stepInto(
         dt,
-        (bodyGravityTilt * 1.15 + breeze1 * 1.25) * clothMult,
-        clothImpulse * 1.32,
+        (bodyGravityTilt * 1.05 + breeze1 * 0.95) * clothMult,
+        ribbonImpulse,
         kMult * 0.85,
-        dMult * 0.92,
+        dMult,
         this.stageScratch
       );
-      out.ParamRibbonSway = this.stageScratch[1];
+      const ribTip = this.stageScratch[1];
+      out.ParamRibbonSway = ribTip;
+
+      // Independent Gravity-Vertical Star Charms (zero static gaze/body-turn tilt bias!)
+      const vSkirt = (skirtHem - this.prevSkirtSway) / dt;
+      const vRibbon = (ribTip - this.prevRibbonSway) / dt;
+      const vLegSpread = ((out.ParamLegSpread ?? 0) - this.prevLegSpread) / dt;
+
+      const charmSkirtImpulse =
+        Math.tanh(((-vbx * 0.06 - vbz * 0.068 - vx * 0.01 - vSkirt * 1.05) * 18 * clothMult) / 28) * 28;
+      this.charmSkirtChain.stepInto(dt, 0, charmSkirtImpulse, kMult * 0.95, dMult, this.stageScratch);
+      out.ParamCharmSkirtSway = this.stageScratch[0];
+
+      const charmRibbonImpulse =
+        Math.tanh(((-vbx * 0.055 - vbz * 0.065 - vRibbon * 1.45) * 18 * clothMult) / 28) * 28;
+      this.charmRibbonChain.stepInto(dt, 0, charmRibbonImpulse, kMult * 0.92, dMult, this.stageScratch);
+      out.ParamCharmRibbonSway = this.stageScratch[0];
+
+      const charmLegImpulse =
+        Math.tanh(((-vbx * 0.07 - vbz * 0.082 - vx * 0.012 + vLegSpread * 1.45 - vLegStep * 0.95) * 18 * clothMult) / 26) * 26;
+      this.charmLegChain.stepInto(dt, 0, charmLegImpulse, kMult * 0.98, dMult, this.stageScratch);
+      out.ParamCharmLegSway = this.stageScratch[0];
+
+      this.prevSkirtSway = skirtHem;
+      this.prevRibbonSway = ribTip;
+      this.prevLegSpread = out.ParamLegSpread ?? 0;
+      this.prevLegStep = out.ParamLegStep ?? 0;
 
       // Dafeiyu 3-Stage Aquatic Whale Tail S-Wave Pendulum (BodyAngleX/Z + gentle breath buoyancy)
       const aquaticWave =

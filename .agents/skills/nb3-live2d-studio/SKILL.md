@@ -23,9 +23,9 @@ Follow these 6 phases in order. Read the linked reference file before executing 
 
 ### Phase 1: Master Front Sheet & 47-Part Nano Banana 3 Decomposition
 1. Establish a canonical symmetrical front A-pose / T-pose master image (`3:4` canvas, e.g. `864×1152`) from the user's character sheet.
-2. Generate clean isolated layers with Nano Banana 3 (`image-generator` subagent, or Google AI Studio `gemini-3-pro-image-preview` if quota-limited — never commit user API keys).
+2. Generate clean isolated layers with Nano Banana 3: **prefer `gflow-cli`** (`gflow run --config batch.json` / `gflow image i2i --model nano3 --aspect 3:4`) using the user's authenticated Google Flow quota for high-volume batch generation (requesting `.png` transparent-background output directly when supported, with `#00FF00` chroma-key green screen as a fallback); fall back to `image-generator` subagent or Google AI Studio `gemini-3-pro-image-preview` (never commit user API keys) only when `gflow` is unavailable.
 3. Run an automated pixel-aligned extraction script (`pngjs`) to remove mattes, de-fringe alpha edges, split facial micro-parts (7-layer jelly eyes, 5-layer AIUEO/VBridger mouth, earless face + independent ears + nose, layered hair & cloth), crop with padding, and emit `public/model/rig.json` with normalized `[0..1]` pivots and `zIndex` ordering (`0..46`).
-- Detailed 47-part spec, prompt rules & extraction pipeline: [references/nb3-part-decomposition.md](./references/nb3-part-decomposition.md)
+- Detailed 47-part spec, `gflow-cli` batch prompt rules & extraction pipeline: [references/nb3-part-decomposition.md](./references/nb3-part-decomposition.md)
 
 ### Phase 2: Zero-SDK WebGL2 Rig, Physics3 & Anime Rendering
 1. Implement `bezierWarp.ts` (4×4 Cubic Bézier surface FFD + 1D Cubic Bézier path deformer + `MultiPendulumChain`).
@@ -51,14 +51,14 @@ Follow these 6 phases in order. Read the linked reference file before executing 
 - UI tokens, tracking architecture & mobile interaction checklist: [references/studio-ui-tracking-mobile.md](./references/studio-ui-tracking-mobile.md)
 
 ### Phase 5: Automated Visual QA & Showcase Verification
-1. Build with Vite (`base: './'`) and launch Playwright with WebGL enabled (`--use-gl=angle --use-angle=metal --enable-webgl --ignore-gpu-blocklist`).
+1. Build with Vite (`base: './'`) and launch Playwright with WebGL enabled (`--use-gl=angle --enable-webgl --ignore-gpu-blocklist`, plus `--use-angle=metal` on macOS or `--use-angle=d3d11` / `--use-angle=swiftshader` on Windows/Linux).
 2. Capture and **visually inspect** screenshots (`read_file`) across:
    - Desktop `1440×900` (neutral, expressions, extreme head/body poses, wireframe)
    - Mobile `390×844` @ 2x touch (home, expression sheet open, dark mode tracking idle, active privacy PiP)
 3. Gate every release on: **0 console errors**, **0 page errors**, **0 failed asset requests**, no head-neck detachment, no diagonal eye warping, no top-bar ear/ahoge clipping, and no idle PiP overlap.
 
 ### Phase 6: Self-Contained Packaging & Cloudflare Deployment
-1. Delete `.DS_Store` inside `dist/`, refresh static handoff archive (`zip -qr`), and verify zero external CDN/font URLs.
+1. Clean OS metadata inside `dist/` (e.g. `.DS_Store`), refresh the static handoff archive (`Compress-Archive` on Windows PowerShell or `zip -qr` on Unix), and verify zero external CDN/font URLs.
 2. Deploy via Cloudflare Workers Static Assets (`config/wrangler.jsonc` with `assets.directory` pointing at `dist/`, `not_found_handling: "single-page-application"`, current `compatibility_date`, `observability.enabled: true`, `observability.traces.enabled: true`).
 3. Run `npm run deploy` (or `npx wrangler deploy --config config/wrangler.jsonc`), then smoke-test the live URL (`/` + `model/rig.json` + a part PNG + `mediapipe/face_landmarker.task`) for `HTTP 200`.
 - Packaging, QA scripts, demo recording & Cloudflare deploy commands: [references/packaging-qa-cloudflare.md](./references/packaging-qa-cloudflare.md)

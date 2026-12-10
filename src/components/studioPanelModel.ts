@@ -18,6 +18,12 @@ export function filterParamDefinitionsForCapabilities(
     if (!capabilities.ledGlow && def.id === 'ParamCatEarGlow') return false;
     if (!capabilities.whaleTail && def.id === 'ParamTailSway') return false;
     if (!capabilities.starryEyes && def.id === 'ParamEyeStarry') return false;
+    if (
+      !capabilities.articulatedLegs &&
+      (def.id === 'ParamLegSpread' || def.id === 'ParamLegStep')
+    ) {
+      return false;
+    }
     return true;
   });
 }

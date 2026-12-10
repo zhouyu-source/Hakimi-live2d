@@ -46,24 +46,30 @@ function fnv1aHash(str: string): string {
 
 export function deriveRigCapabilities(parts: readonly Live2DPartMeta[]): RigCapabilities {
   let catEars = false;
+  let fluffyTail = false;
   let whaleTail = false;
   let headFins = false;
   let starryEyes = false;
+  let articulatedLegs = false;
 
   for (const p of parts) {
     const id = p.id;
     if (id.startsWith('cat_ear')) catEars = true;
+    if (id === 'tail') fluffyTail = true;
     if (id.startsWith('whale_tail')) whaleTail = true;
     if (id.startsWith('head_fin')) headFins = true;
     if (id.endsWith('_starry')) starryEyes = true;
+    if (id === 'leg_L' || id === 'leg_R') articulatedLegs = true;
   }
 
   return {
-    ledGlow: catEars,
+    // Only cybernetic cat ears (without organic fluffy tail) emit neon LED glow
+    ledGlow: catEars && !fluffyTail,
     whaleTail,
     headFins,
     catEars,
     starryEyes,
+    articulatedLegs,
   };
 }
 

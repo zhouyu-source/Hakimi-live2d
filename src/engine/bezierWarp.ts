@@ -175,6 +175,8 @@ export class MultiPendulumChain {
     dampingMult = 1,
     out: Float32Array | number[]
   ): void {
+    const softMaxOut = 1.25;
+    const hardMaxOut = 1.35;
     let parentAccel = rootImpulse;
     let parentAngle = targetAngle;
 
@@ -183,35 +185,76 @@ export class MultiPendulumChain {
       const st = this.nodes[i];
       st.prevAngle = st.angle;
 
+      // Free linear swing within ±1.25 (100% nominal limit),
+      // with a dedicated ±1.25..±1.35 cushion buffer outside the nominal limit (zero deadzone!)
+      const scaleSafe = Math.max(0.05, cfg.scale);
+      const softMaxAngle = softMaxOut / scaleSafe;
+      const hardMaxAngle = hardMaxOut / scaleSafe;
+      const clampedParentAngle = Math.max(-softMaxAngle, Math.min(softMaxAngle, parentAngle));
+
       // Coupled restoring force toward parent + inertial lag from parent acceleration
-      const k = (cfg.stiffness * stiffnessMult) / Math.max(0.35, cfg.length);
+      const baseK = (cfg.stiffness * stiffnessMult) / Math.max(0.35, cfg.length);
       const c = cfg.damping * dampingMult;
-      const force = (parentAngle - st.angle) * k + parentAccel * cfg.reaction;
+
+      // Trigger progressive outward-acceleration attenuation & extra restoring tension ONLY beyond 100% (±1.25 -> ±1.35)
+      const absAngle = Math.abs(st.angle);
+      let inertialForce = parentAccel * cfg.reaction;
+      let k = baseK;
+      if (absAngle > softMaxAngle) {
+        const t = Math.min(1, (absAngle - softMaxAngle) / Math.max(1e-4, hardMaxAngle - softMaxAngle));
+        const sign = st.angle >= 0 ? 1 : -1;
+        if (inertialForce * sign > 0) {
+          inertialForce *= (1 - t) * (1 - t);
+        }
+        k = baseK * (1 + 1.8 * t * t);
+      }
+
+      const restoringForce = (clampedParentAngle - st.angle) * k;
+      let force = restoringForce + inertialForce;
+      // Strictly interrupt any net outward acceleration once seated on the outer buffer wall (±1.35)
+      if (st.angle >= hardMaxAngle - 1e-4 && force > 0) {
+        force = Math.min(0, restoringForce);
+      } else if (st.angle <= -hardMaxAngle + 1e-4 && force < 0) {
+        force = Math.max(0, restoringForce);
+      }
 
       st.vel += force * dt;
       st.vel *= Math.exp(-c * dt);
+      if (st.vel > 18) st.vel = 18;
+      else if (st.vel < -18) st.vel = -18;
       st.angle += st.vel * dt;
 
-      // Soft physical saturation clamp
-      if (st.angle > 1.35) {
-        st.angle = 1.35;
-        st.vel *= -0.2;
-      } else if (st.angle < -1.35) {
-        st.angle = -1.35;
-        st.vel *= -0.2;
+      // Outer buffer hard limit (±1.35): immediately cancel outward velocity & initiate clean inward return
+      let hitWallSign = 0;
+      if (st.angle > hardMaxAngle) {
+        st.angle = hardMaxAngle;
+        if (st.vel > 0) {
+          st.vel = -Math.min(1.1, st.vel * 0.14);
+        }
+        hitWallSign = 1;
+      } else if (st.angle < -hardMaxAngle) {
+        st.angle = -hardMaxAngle;
+        if (st.vel < 0) {
+          st.vel = Math.min(1.1, -st.vel * 0.14);
+        }
+        hitWallSign = -1;
       }
 
-      // Pass cascading parent motion + lag down to child segment (i + 1)
+      // Pass cascading parent motion + lag down to child segment (i + 1), cutting outward push on wall hit
       const segVel = (st.angle - st.prevAngle) / Math.max(0.001, dt);
-      parentAccel = parentAccel * 0.45 + segVel * 0.95;
+      let nextAccel = parentAccel * 0.45 + segVel * 0.95;
+      if (hitWallSign !== 0 && nextAccel * hitWallSign > 0) {
+        nextAccel = 0;
+      }
+      parentAccel = nextAccel;
       parentAngle = st.angle * 0.85 + targetAngle * 0.15;
 
-      out[i] = Math.max(-1.25, Math.min(1.25, st.angle * cfg.scale));
+      out[i] = Math.max(-hardMaxOut, Math.min(hardMaxOut, st.angle * cfg.scale));
     }
   }
 
   public getOutputs(): number[] {
-    return this.nodes.map((n, i) => Math.max(-1.25, Math.min(1.25, n.angle * this.configs[i].scale)));
+    return this.nodes.map((n, i) => Math.max(-1.35, Math.min(1.35, n.angle * this.configs[i].scale)));
   }
 }
 

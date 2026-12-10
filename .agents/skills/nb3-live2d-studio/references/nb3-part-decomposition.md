@@ -41,12 +41,20 @@ Use this exact layering hierarchy when rigging an anime character (adapt charact
 | 46 | `ahoge` | `hair` | `6×6` | Independent high-bounce ahoge spring |
 
 ## 3. Nano Banana 3 Generation Strategy
-1. **Pixel-Locked Inpainting / Isolation**: Always pass the canonical front master image as the visual reference when generating each component group (clean earless face, back hair, bangs, side locks, jacket, pleated skirt, inner body + extended neck, arms/sleeves, dangling accessories, AIUEO mouth kit).
-2. **Inpaint Under-Layers Generously**:
+1. **Primary Route — `gflow-cli` Batch Generation (Google Flow Quota)**:
+   - Check session readiness first via `gflow auth status` (if unauthenticated, ask the user to sign in once with `gflow auth login --browser chrome`; never bypass login or captchas).
+   - Generate or normalize the `3:4` front master image with `gflow image t2i "<prompt>" --model nano3 --aspect 3:4 --out ./tmp_gen` (or `gflow image i2i ... --ref <input.png> --model nano3 --aspect 3:4`).
+   - Run all isolated component-group prompts in sequence via **`gflow run --config ./batch.json`** (supports 1–50 prompts in one shared Flow project, `--continue-on-error`, and `--resume` with `--project <id>`):
+     - Set `"model": "nano3"`, `"aspect_ratio": "3:4"`, and `"ref"` to the local master sheet path (or `"batch:0"` to chain from row 0) so every layer stays pixel-aligned to the canonical A-pose.
+     - Use `output_filename` per group (e.g. `face_base`, `back_hair`, `hair_bangs`, `hair_side`, `body_inner`, `jacket_torso`, `skirt_pleated`, `arms`, `mouth_kit`, `accessories`).
+     - If Flow rate-limits or returns WAF 403s during long batches, add `--jitter 5-12` (or `GFLOW_CLI_JITTER_RANGE=5-12`) between submissions.
+   - Use `gflow image upscale <media_id> --scale 2k` when higher-resolution source detail is needed before `pngjs` extraction.
+2. **Pixel-Locked Inpainting / Isolation**: Always pass the canonical front master image as `--ref` when generating each component group (clean earless face, back hair, bangs, side locks, jacket, pleated skirt, inner body + extended neck, arms/sleeves, dangling accessories, AIUEO mouth kit).
+3. **Inpaint Under-Layers Generously**:
    - `body_inner` neck must extend upward well into the jawline (`+24px` past chin line) so tilting the head never exposes a gap.
    - `face_base` must have clean skin behind bangs, eyes, brows, and mouth.
    - `back_hair` must fill behind the neck and shoulders continuously.
-3. **Quota Fallback**: Prefer built-in `image-generator` subagent first. If quota-limited and the user provides a temporary Google AI Studio key, call `gemini-3-pro-image-preview` via a scratch script outside the repo, verify outputs, never commit the key, and remind the user to revoke it once finished.
+4. **Fallback Route (When `gflow-cli` Is Unavailable)**: Prefer the built-in `image-generator` subagent for small edits/single sheets. If quota-limited and the user provides a temporary Google AI Studio key, call `gemini-3-pro-image-preview` via a scratch script outside the repo, verify outputs, never commit the key, and remind the user to revoke it once finished.
 
 ## 4. Automated Rig Extraction (`scripts/process_rig.mjs`)
 Write a deterministic Node + `pngjs` pipeline that:

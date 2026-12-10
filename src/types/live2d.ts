@@ -29,6 +29,8 @@ export type ParamId =
   | 'ParamBodyAngleZ'
   | 'ParamArmL'
   | 'ParamArmR'
+  | 'ParamLegSpread'
+  | 'ParamLegStep'
   | 'ParamBreath'
   | 'ParamCatEarGlow'
   // Live2D Physics3 Multi-Stage Pendulum Outputs
@@ -37,13 +39,21 @@ export type ParamId =
   | 'ParamHairSide2'
   | 'ParamHairBack1'
   | 'ParamHairBack2'
+  | 'ParamHairBackWingR1'
+  | 'ParamHairBackWingR2'
+  | 'ParamHairBackWingL1'
+  | 'ParamHairBackWingL2'
   | 'ParamAhoge'
   | 'ParamCatEarBounce'
   | 'ParamEyeJellyX'
   | 'ParamEyeJellyY'
   | 'ParamLashWiggle'
   | 'ParamSkirtSway'
+  | 'ParamSkirtSway2'
   | 'ParamRibbonSway'
+  | 'ParamCharmSkirtSway'
+  | 'ParamCharmRibbonSway'
+  | 'ParamCharmLegSway'
   | 'ParamTailSway';
 
 export type ParamGroupId = 'head' | 'eyes' | 'brows' | 'mouth' | 'body' | 'physics';
@@ -125,7 +135,7 @@ export interface PhysicsConfig {
   ledPulse: boolean;
 }
 
-export type TrackingMode = 'manual' | 'cursor' | 'demo' | 'webcam';
+export type TrackingMode = 'manual' | 'cursor' | 'demo' | 'sway' | 'webcam';
 export type TrackingSource = 'webcam' | 'iphone';
 
 export interface IPhoneBridgeStatus {
@@ -221,6 +231,8 @@ export const PARAM_DEFINITIONS: ParamDefinition[] = [
   { id: 'ParamBodyAngleZ', label: 'Body Z', labelZh: '身体倾斜', group: 'body', min: -12, max: 12, defaultValue: 0, step: 0.5, unit: '°' },
   { id: 'ParamArmL', label: 'Left Arm', labelZh: '左臂摆动', group: 'body', min: -1, max: 1, defaultValue: 0, step: 0.02 },
   { id: 'ParamArmR', label: 'Right Arm', labelZh: '右臂摆动', group: 'body', min: -1, max: 1, defaultValue: 0, step: 0.02 },
+  { id: 'ParamLegSpread', label: 'Leg Spread', labelZh: '双腿开合', group: 'body', min: -1, max: 1, defaultValue: 0, step: 0.02 },
+  { id: 'ParamLegStep', label: 'Leg Sway Step', labelZh: '左右摆步', group: 'body', min: -1, max: 1, defaultValue: 0, step: 0.02 },
   { id: 'ParamBreath', label: 'Breath', labelZh: '呼吸', group: 'body', min: 0, max: 1, defaultValue: 0.5, step: 0.01 },
   { id: 'ParamCatEarGlow', label: 'Cat Ear LED', labelZh: '猫耳灯效', group: 'body', min: 0, max: 1.5, defaultValue: 0.9, step: 0.01 },
 
@@ -230,13 +242,21 @@ export const PARAM_DEFINITIONS: ParamDefinition[] = [
   { id: 'ParamHairSide2', label: 'Side Hair Tip', labelZh: '侧发发梢', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
   { id: 'ParamHairBack1', label: 'Back Hair Mid', labelZh: '后发中段', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
   { id: 'ParamHairBack2', label: 'Back Hair Tip', labelZh: '后发发尾', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
+  { id: 'ParamHairBackWingR1', label: 'Right Curls Mid', labelZh: '右外卷发中段', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
+  { id: 'ParamHairBackWingR2', label: 'Right Curls Tip', labelZh: '右外卷发尾', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
+  { id: 'ParamHairBackWingL1', label: 'Left Curls Mid', labelZh: '左外卷发中段', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
+  { id: 'ParamHairBackWingL2', label: 'Left Curls Tip', labelZh: '左外卷发尾', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
   { id: 'ParamAhoge', label: 'Ahoge', labelZh: '呆毛', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
   { id: 'ParamCatEarBounce', label: 'Cat Ear', labelZh: '猫耳弹性', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
   { id: 'ParamEyeJellyX', label: 'Eye Jelly X', labelZh: '眼部高光 X', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
   { id: 'ParamEyeJellyY', label: 'Eye Jelly Y', labelZh: '眼部高光 Y', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
   { id: 'ParamLashWiggle', label: 'Lash Wiggle', labelZh: '睫毛微颤', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
-  { id: 'ParamSkirtSway', label: 'Skirt', labelZh: '裙摆', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
+  { id: 'ParamSkirtSway', label: 'Skirt Mid', labelZh: '裙摆中段', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
+  { id: 'ParamSkirtSway2', label: 'Skirt Hem', labelZh: '裙摆下缘', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
   { id: 'ParamRibbonSway', label: 'Ribbon', labelZh: '飘带与腰包', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
+  { id: 'ParamCharmSkirtSway', label: 'Skirt Star Charm', labelZh: '裙尖星饰', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
+  { id: 'ParamCharmRibbonSway', label: 'Ribbon Star Charms', labelZh: '后摆星饰', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
+  { id: 'ParamCharmLegSway', label: 'Leg Star Charms', labelZh: '腿环与袜链星饰', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
   { id: 'ParamTailSway', label: 'Whale Tail', labelZh: '鲸鱼尾摆', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
 ];
 
@@ -388,10 +408,10 @@ export const EXPRESSION_PRESETS: ExpressionPreset[] = [
       ParamBrowRAngle: 0.45,
       ParamBrowLForm: -0.15,
       ParamBrowRForm: -0.15,
-      ParamMouthOpenY: 0.24,
-      ParamMouthForm: -0.22,
-      ParamMouthFunnel: 0.55,
-      ParamMouthPucker: 0.35,
+      ParamMouthOpenY: 0.28,
+      ParamMouthForm: -0.25,
+      ParamMouthFunnel: 0.78,
+      ParamMouthPucker: 0.55,
       ParamMouthX: 0,
       ParamCheekPuff: 0,
       ParamCheek: 0.52,

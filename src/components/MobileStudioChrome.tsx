@@ -13,6 +13,7 @@ import {
   Mic,
   MicOff,
   Moon,
+  Music,
   RotateCcw,
   Shield,
   Sliders,
@@ -126,6 +127,7 @@ interface MobileStudioChromeProps {
 
 const MODE_ITEMS: Array<{ id: TrackingMode; label: string; icon: React.ReactNode }> = [
   { id: 'cursor', label: '跟随', icon: <Hand className="w-3.5 h-3.5" /> },
+  { id: 'sway', label: '摆步', icon: <Music className="w-3.5 h-3.5" /> },
   { id: 'demo', label: '演示', icon: <Sparkles className="w-3.5 h-3.5" /> },
   { id: 'webcam', label: '面捕', icon: <Video className="w-3.5 h-3.5" /> },
   { id: 'manual', label: '手动', icon: <SlidersHorizontal className="w-3.5 h-3.5" /> },
