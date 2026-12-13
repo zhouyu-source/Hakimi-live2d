@@ -2023,6 +2023,8 @@ export function App() {
           />
 
           <TrackingDock
+            trackingMode={trackingMode}
+            onChangeMode={handleChangeMode}
             activeExpressionId={activeExpressionId}
             onSelectExpression={handleSelectExpression}
             activeVowelId={activeVowelId}

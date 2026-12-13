@@ -127,7 +127,6 @@ interface MobileStudioChromeProps {
 
 const MODE_ITEMS: Array<{ id: TrackingMode; label: string; icon: React.ReactNode }> = [
   { id: 'cursor', label: '跟随', icon: <Hand className="w-3.5 h-3.5" /> },
-  { id: 'sway', label: '摆步', icon: <Music className="w-3.5 h-3.5" /> },
   { id: 'demo', label: '演示', icon: <Sparkles className="w-3.5 h-3.5" /> },
   { id: 'webcam', label: '面捕', icon: <Video className="w-3.5 h-3.5" /> },
   { id: 'manual', label: '手动', icon: <SlidersHorizontal className="w-3.5 h-3.5" /> },
@@ -665,6 +664,36 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
                       );
                     })}
                   </div>
+                </div>
+
+                {/* Motion Actions */}
+                <div className="flex flex-col gap-1.5">
+                  <span className="text-[11px] font-medium text-[var(--md-sys-color-on-surface-variant)]">
+                    {t.actions}
+                  </span>
+                  <button
+                    type="button"
+                    aria-pressed={trackingMode === 'sway'}
+                    onClick={() => onChangeMode(trackingMode === 'sway' ? 'cursor' : 'sway')}
+                    className="md3-interactive h-9 px-3 rounded-[11px] text-[12px] font-medium cursor-pointer flex items-center justify-center gap-1.5"
+                    style={{
+                      background:
+                        trackingMode === 'sway'
+                          ? 'var(--md-sys-color-primary-container)'
+                          : 'var(--md-sys-color-surface-container)',
+                      color:
+                        trackingMode === 'sway'
+                          ? 'var(--md-sys-color-on-primary-container)'
+                          : 'var(--md-sys-color-on-surface)',
+                      border:
+                        trackingMode === 'sway'
+                          ? '1px solid var(--md-sys-color-primary)'
+                          : '1px solid var(--md-sys-color-outline-variant)',
+                    }}
+                  >
+                    <Music className="w-3.5 h-3.5 shrink-0" />
+                    <span>{t.modeSway}</span>
+                  </button>
                 </div>
 
                 {characterProps.length > 0 && (() => {

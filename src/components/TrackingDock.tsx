@@ -4,6 +4,7 @@ import {
   FlipHorizontal2,
   Mic,
   MicOff,
+  Music,
   Smile,
   Video,
   VideoOff,
@@ -21,6 +22,7 @@ import {
   VOWEL_PRESETS,
   type FaceTrackingConfig,
   type IPhoneBridgeStatus,
+  type TrackingMode,
   type TrackingSource,
   type TrackingTelemetry,
   type VowelPreset,
@@ -32,6 +34,8 @@ import { resolvePropLabel } from '../characters/registry';
 import { useStudioExtras } from './studioI18nExtras';
 
 interface TrackingDockProps {
+  trackingMode: TrackingMode;
+  onChangeMode: (mode: TrackingMode) => void;
   activeExpressionId: string;
   onSelectExpression: (id: string) => void;
   activeVowelId: VowelPreset['id'] | null;
@@ -64,6 +68,8 @@ interface TrackingDockProps {
 }
 
 export const TrackingDock: React.FC<TrackingDockProps> = React.memo(({
+  trackingMode,
+  onChangeMode,
   activeExpressionId,
   onSelectExpression,
   activeVowelId,
@@ -235,7 +241,38 @@ export const TrackingDock: React.FC<TrackingDockProps> = React.memo(({
         })()}
       </section>
 
-      {/* Section 2: Face Capture & Privacy Mode */}
+      {/* Section 2: Character Motion Actions */}
+      <section className="pointer-events-auto rounded-[20px] hig-material p-3 flex flex-col gap-2 shrink-0">
+        <div className="flex items-center gap-1.5">
+          <Music className="w-3.5 h-3.5 text-[var(--md-sys-color-primary)]" />
+          <h2 className="text-[12.5px] font-semibold tracking-[-0.01em]">{t.actions}</h2>
+        </div>
+        <button
+          type="button"
+          aria-pressed={trackingMode === 'sway'}
+          onClick={() => onChangeMode(trackingMode === 'sway' ? 'cursor' : 'sway')}
+          className="md3-interactive h-8 w-full px-3 rounded-[11px] text-[12px] font-medium cursor-pointer flex items-center justify-center gap-1.5 truncate"
+          style={{
+            background:
+              trackingMode === 'sway'
+                ? 'var(--md-sys-color-primary-container)'
+                : 'var(--md-sys-color-surface-container)',
+            color:
+              trackingMode === 'sway'
+                ? 'var(--md-sys-color-on-primary-container)'
+                : 'var(--md-sys-color-on-surface)',
+            border:
+              trackingMode === 'sway'
+                ? '1px solid var(--md-sys-color-primary)'
+                : '1px solid var(--md-sys-color-outline-variant)',
+          }}
+        >
+          <Music className="w-3.5 h-3.5 shrink-0" />
+          <span className="truncate">{t.modeSway}</span>
+        </button>
+      </section>
+
+      {/* Section 3: Face Capture & Privacy Mode */}
       <section className="pointer-events-auto flex-1 min-h-0 rounded-[20px] hig-material p-3 flex flex-col gap-2 overflow-y-auto studio-scroll">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">

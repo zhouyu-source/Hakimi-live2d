@@ -7,7 +7,6 @@ import {
   Layers,
   MousePointer2,
   Moon,
-  Music,
   PictureInPicture2,
   SlidersHorizontal,
   Sparkles,
@@ -53,7 +52,6 @@ interface TopToolbarProps {
 
 const MODE_ITEMS: Array<{ id: TrackingMode; icon: React.ReactNode }> = [
   { id: 'cursor', icon: <MousePointer2 className="w-3.5 h-3.5" /> },
-  { id: 'sway', icon: <Music className="w-3.5 h-3.5" /> },
   { id: 'demo', icon: <Sparkles className="w-3.5 h-3.5" /> },
   { id: 'webcam', icon: <Video className="w-3.5 h-3.5" /> },
   { id: 'manual', icon: <SlidersHorizontal className="w-3.5 h-3.5" /> },
