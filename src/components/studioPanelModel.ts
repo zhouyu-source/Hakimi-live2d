@@ -17,6 +17,7 @@ export function filterParamDefinitionsForCapabilities(
     if (def.group !== groupId) return false;
     if (!capabilities.ledGlow && def.id === 'ParamCatEarGlow') return false;
     if (!capabilities.whaleTail && def.id === 'ParamTailSway') return false;
+    if (!capabilities.bust && (def.id === 'ParamBustX' || def.id === 'ParamBustY')) return false;
     if (!capabilities.starryEyes && def.id === 'ParamEyeStarry') return false;
     if (
       !capabilities.articulatedLegs &&

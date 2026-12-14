@@ -50,11 +50,17 @@ export type ParamId =
   | 'ParamLashWiggle'
   | 'ParamSkirtSway'
   | 'ParamSkirtSway2'
+  | 'ParamPetticoatSway'
+  | 'ParamPetticoatSway2'
   | 'ParamRibbonSway'
   | 'ParamCharmSkirtSway'
   | 'ParamCharmRibbonSway'
   | 'ParamCharmLegSway'
-  | 'ParamTailSway';
+  | 'ParamEarringSwayR'
+  | 'ParamEarringSwayL'
+  | 'ParamTailSway'
+  | 'ParamBustX'
+  | 'ParamBustY';
 
 export type ParamGroupId = 'head' | 'eyes' | 'brows' | 'mouth' | 'body' | 'physics';
 
@@ -127,6 +133,10 @@ export interface PhysicsConfig {
   eyeJellyIntensity: number;
   clothIntensity: number;
   earBounce: number;
+  /** Bust local mesh-deform physics strength (0 = off). */
+  bustIntensity: number;
+  /** Bust softness: higher = lower spring rate and less damping (longer, looser jiggle). */
+  bustSoftness: number;
   breathEnabled: boolean;
   breathSpeed: number;
   breathAmp: number;
@@ -251,13 +261,19 @@ export const PARAM_DEFINITIONS: ParamDefinition[] = [
   { id: 'ParamEyeJellyX', label: 'Eye Jelly X', labelZh: '眼部高光 X', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
   { id: 'ParamEyeJellyY', label: 'Eye Jelly Y', labelZh: '眼部高光 Y', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
   { id: 'ParamLashWiggle', label: 'Lash Wiggle', labelZh: '睫毛微颤', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
-  { id: 'ParamSkirtSway', label: 'Skirt Mid', labelZh: '裙摆中段', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
-  { id: 'ParamSkirtSway2', label: 'Skirt Hem', labelZh: '裙摆下缘', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
+  { id: 'ParamSkirtSway', label: 'Skirt Mid', labelZh: '外裙中段', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
+  { id: 'ParamSkirtSway2', label: 'Skirt Hem', labelZh: '外裙下缘', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
+  { id: 'ParamPetticoatSway', label: 'Petticoat Mid', labelZh: '白衬裙中段', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
+  { id: 'ParamPetticoatSway2', label: 'Petticoat Hem', labelZh: '白衬裙荷叶摆', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
   { id: 'ParamRibbonSway', label: 'Ribbon', labelZh: '飘带与腰包', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
   { id: 'ParamCharmSkirtSway', label: 'Skirt Star Charm', labelZh: '裙尖星饰', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
   { id: 'ParamCharmRibbonSway', label: 'Ribbon Star Charms', labelZh: '后摆星饰', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
   { id: 'ParamCharmLegSway', label: 'Leg Star Charms', labelZh: '腿环与袜链星饰', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
+  { id: 'ParamEarringSwayR', label: 'Right Earring', labelZh: '右耳坠物理', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
+  { id: 'ParamEarringSwayL', label: 'Left Earring', labelZh: '左耳坠物理', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
   { id: 'ParamTailSway', label: 'Whale Tail', labelZh: '鲸鱼尾摆', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
+  { id: 'ParamBustX', label: 'Bust Sway', labelZh: '胸部左右摇', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
+  { id: 'ParamBustY', label: 'Bust Bounce', labelZh: '胸部上下摇', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
 ];
 
 export function createDefaultParams(): ParamValues {

@@ -138,6 +138,8 @@ export interface TranslationDict {
   eyeJelly: string;
   clothIntensity: string;
   earBounce: string;
+  bustIntensity: string;
+  bustSoftness: string;
   breathSpeed: string;
   blinkInterval: string;
   maskBadge: string;
@@ -316,6 +318,8 @@ const ZH_CN: TranslationDict = {
   eyeJelly: '果冻眼',
   clothIntensity: '布料裙摆',
   earBounce: '头饰弹性',
+  bustIntensity: '乳摇强度',
+  bustSoftness: '乳摇柔软度',
   breathSpeed: '呼吸速率',
   blinkInterval: '眨眼间隔',
   maskBadge: '蒙版',
@@ -457,11 +461,17 @@ const ZH_CN: TranslationDict = {
     ParamLashWiggle: '睫毛微颤',
     ParamSkirtSway: '裙摆中段',
     ParamSkirtSway2: '裙摆下缘',
+    ParamPetticoatSway: '白衬裙中段',
+    ParamPetticoatSway2: '白衬裙荷叶摆',
     ParamRibbonSway: '飘带物理',
     ParamTailSway: '鲸鱼尾摆',
+    ParamBustX: '胸部左右摇',
+    ParamBustY: '胸部上下摇',
     ParamCharmSkirtSway: '裙星挂饰',
     ParamCharmRibbonSway: '飘带星饰',
     ParamCharmLegSway: '腿环星饰',
+    ParamEarringSwayR: '右耳坠物理',
+    ParamEarringSwayL: '左耳坠物理',
   },
 };
 
@@ -554,6 +564,8 @@ const ZH_TW: TranslationDict = {
   eyeJelly: '果凍眼',
   clothIntensity: '布料裙襬',
   earBounce: '頭飾彈性',
+  bustIntensity: '乳搖強度',
+  bustSoftness: '乳搖柔軟度',
   breathSpeed: '呼吸速率',
   blinkInterval: '眨眼間隔',
   maskBadge: '遮罩',
@@ -695,11 +707,17 @@ const ZH_TW: TranslationDict = {
     ParamLashWiggle: '睫毛微顫',
     ParamSkirtSway: '裙襬中段',
     ParamSkirtSway2: '裙襬下緣',
+    ParamPetticoatSway: '白襯裙中段',
+    ParamPetticoatSway2: '白襯裙荷葉襬',
     ParamRibbonSway: '飄帶物理',
     ParamTailSway: '鯨魚尾擺',
+    ParamBustX: '胸部左右搖',
+    ParamBustY: '胸部上下搖',
     ParamCharmSkirtSway: '裙星掛飾',
     ParamCharmRibbonSway: '飄帶星飾',
     ParamCharmLegSway: '腿環星飾',
+    ParamEarringSwayR: '右耳墜物理',
+    ParamEarringSwayL: '左耳墜物理',
   },
 };
 
@@ -792,6 +810,8 @@ const EN: TranslationDict = {
   eyeJelly: 'Eye Jelly',
   clothIntensity: 'Cloth Sway',
   earBounce: 'Acc Bounce',
+  bustIntensity: 'Bust Physics',
+  bustSoftness: 'Bust Softness',
   breathSpeed: 'Breath Rate',
   blinkInterval: 'Blink Interval',
   maskBadge: 'Mask',
@@ -933,11 +953,17 @@ const EN: TranslationDict = {
     ParamLashWiggle: 'Lash Wiggle',
     ParamSkirtSway: 'Skirt Mid',
     ParamSkirtSway2: 'Skirt Hem',
+    ParamPetticoatSway: 'Petticoat Mid',
+    ParamPetticoatSway2: 'Petticoat Hem',
     ParamRibbonSway: 'Ribbon Sway',
     ParamTailSway: 'Whale Tail',
+    ParamBustX: 'Bust Sway',
+    ParamBustY: 'Bust Bounce',
     ParamCharmSkirtSway: 'Skirt Star Charm',
     ParamCharmRibbonSway: 'Ribbon Star Charm',
     ParamCharmLegSway: 'Leg Star Charm',
+    ParamEarringSwayR: 'Right Earring',
+    ParamEarringSwayL: 'Left Earring',
   },
 };
 
@@ -1030,6 +1056,8 @@ const JA: TranslationDict = {
   eyeJelly: '瞳ぷるぷる',
   clothIntensity: '衣装の揺れ',
   earBounce: '装飾の弾み',
+  bustIntensity: '胸揺れの強さ',
+  bustSoftness: '胸揺れの柔らかさ',
   breathSpeed: '呼吸速度',
   blinkInterval: 'まばたき間隔',
   maskBadge: 'マスク',
@@ -1171,11 +1199,17 @@ const JA: TranslationDict = {
     ParamLashWiggle: 'まつ毛揺れ',
     ParamSkirtSway: 'スカート中段',
     ParamSkirtSway2: 'スカート裾',
+    ParamPetticoatSway: 'パニエ中段',
+    ParamPetticoatSway2: 'パニエ裾',
     ParamRibbonSway: 'リボン揺れ',
     ParamTailSway: 'クジラ尻尾',
+    ParamBustX: '胸の横揺れ',
+    ParamBustY: '胸の縦揺れ',
     ParamCharmSkirtSway: 'スカート星飾り',
     ParamCharmRibbonSway: 'リボン星飾り',
     ParamCharmLegSway: '脚リング星飾り',
+    ParamEarringSwayR: '右イヤリング',
+    ParamEarringSwayL: '左イヤリング',
   },
 };
 
@@ -1268,6 +1302,8 @@ const KO: TranslationDict = {
   eyeJelly: '눈동자 젤리',
   clothIntensity: '의상 흔들림',
   earBounce: '장식 탄성',
+  bustIntensity: '가슴 흔들림 강도',
+  bustSoftness: '가슴 흔들림 부드러움',
   breathSpeed: '호흡 속도',
   blinkInterval: '깜박임 간격',
   maskBadge: '마스크',
@@ -1409,11 +1445,17 @@ const KO: TranslationDict = {
     ParamLashWiggle: '속눈썹 떨림',
     ParamSkirtSway: '치마 중단',
     ParamSkirtSway2: '치마 끝단',
+    ParamPetticoatSway: '속치마 중간',
+    ParamPetticoatSway2: '속치마 프릴',
     ParamRibbonSway: '리본 흔들림',
     ParamTailSway: '고래 꼬리',
+    ParamBustX: '가슴 좌우 흔들림',
+    ParamBustY: '가슴 상하 흔들림',
     ParamCharmSkirtSway: '치마 별 참',
     ParamCharmRibbonSway: '리본 별 참',
     ParamCharmLegSway: '다리 별 참',
+    ParamEarringSwayR: '오른쪽 귀걸이',
+    ParamEarringSwayL: '왼쪽 귀걸이',
   },
 };
 

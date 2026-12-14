@@ -38,6 +38,8 @@ const DEFAULT_PHYSICS: PhysicsConfig = {
   eyeJellyIntensity: 1.15,
   clothIntensity: 1.15,
   earBounce: 1.1,
+  bustIntensity: 1.0,
+  bustSoftness: 1.0,
   breathEnabled: true,
   breathSpeed: 1.0,
   breathAmp: 1.0,

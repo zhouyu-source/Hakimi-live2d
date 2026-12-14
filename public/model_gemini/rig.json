@@ -23,6 +23,21 @@
     0.5,
     0.20442708333333334
   ],
+  "bust": {
+    "left": [
+      0.541667,
+      0.314236
+    ],
+    "right": [
+      0.458333,
+      0.314236
+    ],
+    "radius": [
+      0.039352,
+      0.029514
+    ],
+    "amount": 1.0
+  },
   "parts": [
     {
       "id": "back_hair",
@@ -31,17 +46,17 @@
       "group": "hair",
       "zIndex": 1,
       "pivot": [
-        0.5005787037037037,
-        0.14939236111111112
+        0.5,
+        0.1493923611111111
       ],
       "meshCols": 16,
       "meshRows": 16,
       "src": "./model_gemini/parts/back_hair.png",
       "bounds": {
-        "x": 254,
-        "y": 82,
-        "w": 357,
-        "h": 623
+        "x": 286.0,
+        "y": 93.7,
+        "w": 292.0,
+        "h": 741.21
       },
       "visible": true,
       "opacity": 1
@@ -60,10 +75,10 @@
       "meshRows": 16,
       "src": "./model_gemini/parts/back_hair_R.png",
       "bounds": {
-        "x": 125,
-        "y": 79,
-        "w": 313,
-        "h": 611
+        "x": 104.55,
+        "y": 76.44,
+        "w": 348.66,
+        "h": 681.04
       },
       "visible": true,
       "opacity": 1
@@ -82,10 +97,10 @@
       "meshRows": 16,
       "src": "./model_gemini/parts/back_hair_L.png",
       "bounds": {
-        "x": 416,
-        "y": 80,
-        "w": 313,
-        "h": 611
+        "x": 347.24,
+        "y": 76.44,
+        "w": 381.67,
+        "h": 681.04
       },
       "visible": true,
       "opacity": 1
@@ -113,11 +128,33 @@
       "opacity": 1
     },
     {
+      "id": "star_charm_ribbon_R",
+      "name": "Right Coat-Tail Star Charm",
+      "nameZh": "右后摆末端星芒挂饰（2K自带金环）",
+      "group": "accessory",
+      "zIndex": 5,
+      "pivot": [
+        0.235229,
+        0.711602
+      ],
+      "meshCols": 4,
+      "meshRows": 4,
+      "src": "./model_gemini/parts/star_charm_ribbon_R.png",
+      "bounds": {
+        "x": 178.01,
+        "y": 814.27,
+        "w": 50.72,
+        "h": 72.0
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
       "id": "ribbon_R",
       "name": "Right Coat-Tail Ribbon",
       "nameZh": "右后摆垂坠飘带",
       "group": "accessory",
-      "zIndex": 5,
+      "zIndex": 6,
       "pivot": [
         0.4181712962962963,
         0.4043402777777778
@@ -126,32 +163,32 @@
       "meshRows": 14,
       "src": "./model_gemini/parts/ribbon_R.png",
       "bounds": {
-        "x": 167,
-        "y": 443,
-        "w": 223,
-        "h": 386
+        "x": 172.92,
+        "y": 448.92,
+        "w": 211.62,
+        "h": 374.61
       },
       "visible": true,
       "opacity": 1
     },
     {
-      "id": "star_charm_ribbon_R",
-      "name": "Right Coat-Tail Star Charm",
-      "nameZh": "右后摆末端星芒挂饰（独立物理）",
+      "id": "star_charm_ribbon_L",
+      "name": "Left Coat-Tail Star Charm",
+      "nameZh": "左后摆末端星芒挂饰（2K自带金环）",
       "group": "accessory",
-      "zIndex": 6,
+      "zIndex": 7,
       "pivot": [
-        0.2349537037037037,
-        0.7126736111111112
+        0.760686,
+        0.711602
       ],
       "meshCols": 4,
       "meshRows": 4,
-      "src": "./model_gemini/parts/star_charm_ribbon_R.png",
+      "src": "./model_gemini/parts/star_charm_ribbon_L.png",
       "bounds": {
-        "x": 186,
-        "y": 810,
-        "w": 53,
-        "h": 75
+        "x": 632.01,
+        "y": 814.27,
+        "w": 50.48,
+        "h": 72.0
       },
       "visible": true,
       "opacity": 1
@@ -161,7 +198,7 @@
       "name": "Left Coat-Tail Ribbon",
       "nameZh": "左后摆垂坠飘带",
       "group": "accessory",
-      "zIndex": 7,
+      "zIndex": 8,
       "pivot": [
         0.5815972222222222,
         0.4043402777777778
@@ -170,54 +207,10 @@
       "meshRows": 14,
       "src": "./model_gemini/parts/ribbon_L.png",
       "bounds": {
-        "x": 474,
-        "y": 443,
-        "w": 221,
-        "h": 386
-      },
-      "visible": true,
-      "opacity": 1
-    },
-    {
-      "id": "star_charm_ribbon_L",
-      "name": "Left Coat-Tail Star Charm",
-      "nameZh": "左后摆末端星芒挂饰（独立物理）",
-      "group": "accessory",
-      "zIndex": 8,
-      "pivot": [
-        0.7569444444444444,
-        0.7126736111111112
-      ],
-      "meshCols": 4,
-      "meshRows": 4,
-      "src": "./model_gemini/parts/star_charm_ribbon_L.png",
-      "bounds": {
-        "x": 622,
-        "y": 810,
-        "w": 53,
-        "h": 75
-      },
-      "visible": true,
-      "opacity": 1
-    },
-    {
-      "id": "skirt_back",
-      "name": "Rear Skirt Ruffled Lining",
-      "nameZh": "后裙荷叶边内衬（双腿后层补全）",
-      "group": "body",
-      "zIndex": 9,
-      "pivot": [
-        0.5028935185185185,
-        0.41586805555555556
-      ],
-      "meshCols": 14,
-      "meshRows": 12,
-      "src": "./model_gemini/parts/skirt_back.png",
-      "bounds": {
-        "x": 274,
-        "y": 459,
-        "w": 321,
-        "h": 209
+        "x": 479.44,
+        "y": 448.91,
+        "w": 210.13,
+        "h": 374.65
       },
       "visible": true,
       "opacity": 1
@@ -227,7 +220,7 @@
       "name": "Right Arm & Wide Sleeve",
       "nameZh": "右臂与星穹广袖",
       "group": "body",
-      "zIndex": 10,
+      "zIndex": 9,
       "pivot": [
         0.42476851851851855,
         0.2508680555555555
@@ -236,10 +229,10 @@
       "meshRows": 14,
       "src": "./model_gemini/parts/arm_R.png",
       "bounds": {
-        "x": 206,
-        "y": 281,
-        "w": 188,
-        "h": 355
+        "x": 209.36,
+        "y": 285.99,
+        "w": 176.38,
+        "h": 344.0
       },
       "visible": true,
       "opacity": 1
@@ -249,7 +242,7 @@
       "name": "Left Arm & Wide Sleeve",
       "nameZh": "左臂与星穹广袖",
       "group": "body",
-      "zIndex": 11,
+      "zIndex": 10,
       "pivot": [
         0.5740740740740741,
         0.25
@@ -258,10 +251,98 @@
       "meshRows": 14,
       "src": "./model_gemini/parts/arm_L.png",
       "bounds": {
-        "x": 466,
-        "y": 279,
-        "w": 192,
-        "h": 355
+        "x": 475.72,
+        "y": 285.56,
+        "w": 179.7,
+        "h": 342.67
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "coat_flap_L",
+      "name": "Left Front Waist Mini-Flap",
+      "nameZh": "左侧腰侧斜襟后层（紫菱星空小下摆）",
+      "group": "accessory",
+      "zIndex": 11,
+      "pivot": [
+        0.5539351851851853,
+        0.36645833333333333
+      ],
+      "meshCols": 8,
+      "meshRows": 14,
+      "src": "./model_gemini/parts/coat_flap_L.png",
+      "bounds": {
+        "x": 461.73,
+        "y": 407.27,
+        "w": 150.08,
+        "h": 308.07
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "star_charm_flap_L",
+      "name": "Left Mini-Flap Star Charm",
+      "nameZh": "左侧小下摆星芒挂饰（独立物理）",
+      "group": "accessory",
+      "zIndex": 12,
+      "pivot": [
+        0.6666666666666666,
+        0.59375
+      ],
+      "meshCols": 4,
+      "meshRows": 4,
+      "src": "./model_gemini/parts/star_charm_flap_L.png",
+      "bounds": {
+        "x": 559.49,
+        "y": 677.74,
+        "w": 38.56,
+        "h": 53.99
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "skirt_pleated_back",
+      "name": "Starry Layered Skirt Interior Back",
+      "nameZh": "深蓝星空外裙纯净后裙内衬（无前裙布料）",
+      "group": "body",
+      "zIndex": 13,
+      "pivot": [
+        0.4878472222222222,
+        0.41302083333333334
+      ],
+      "meshCols": 16,
+      "meshRows": 14,
+      "src": "./model_gemini/parts/skirt_pleated_back.png",
+      "bounds": {
+        "x": 248.4,
+        "y": 438.9,
+        "w": 321.5,
+        "h": 287.0
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "skirt_back",
+      "name": "Rear Skirt Ruffled Lining",
+      "nameZh": "独立高清后裙摆（双腿后层）",
+      "group": "body",
+      "zIndex": 14,
+      "pivot": [
+        0.499421,
+        0.402778
+      ],
+      "meshCols": 14,
+      "meshRows": 12,
+      "src": "./model_gemini/parts/skirt_back.png",
+      "bounds": {
+        "x": 278.5,
+        "y": 463.5,
+        "w": 307.0,
+        "h": 185.0
       },
       "visible": true,
       "opacity": 1
@@ -271,7 +352,7 @@
       "name": "Right Leg & Garter",
       "nameZh": "右腿（星形腿环与泡泡袜）",
       "group": "body",
-      "zIndex": 12,
+      "zIndex": 15,
       "pivot": [
         0.4398148148148148,
         0.4875347222222222
@@ -280,10 +361,10 @@
       "meshRows": 18,
       "src": "./model_gemini/parts/leg_R.png",
       "bounds": {
-        "x": 327,
-        "y": 517,
-        "w": 106,
-        "h": 611
+        "x": 332.95,
+        "y": 522.97,
+        "w": 94.09,
+        "h": 599.06
       },
       "visible": true,
       "opacity": 1
@@ -291,21 +372,21 @@
     {
       "id": "star_charm_garter_R",
       "name": "Right Thigh Garter Star Charm",
-      "nameZh": "右大腿腿环金星挂饰（独立物理）",
+      "nameZh": "右大腿腿环金星吊坠（2K菱形扣）",
       "group": "accessory",
-      "zIndex": 13,
+      "zIndex": 16,
       "pivot": [
-        0.44212962962962965,
-        0.5998263888888888
+        0.442325,
+        0.598906
       ],
       "meshCols": 4,
       "meshRows": 4,
       "src": "./model_gemini/parts/star_charm_garter_R.png",
       "bounds": {
-        "x": 371,
-        "y": 684,
-        "w": 24,
-        "h": 46
+        "x": 375.71,
+        "y": 688.4,
+        "w": 12.92,
+        "h": 36.0
       },
       "visible": true,
       "opacity": 1
@@ -313,21 +394,21 @@
     {
       "id": "star_charm_sock_R",
       "name": "Right Sock Chain Star Charm",
-      "nameZh": "右泡泡袜链条星芒挂饰（垂直+物理）",
+      "nameZh": "右泡泡袜细链星芒挂饰（2K垂直链星）",
       "group": "accessory",
-      "zIndex": 14,
+      "zIndex": 17,
       "pivot": [
-        0.4085648148148148,
-        0.8020833333333334
+        0.405961,
+        0.798785
       ],
       "meshCols": 4,
       "meshRows": 6,
       "src": "./model_gemini/parts/star_charm_sock_R.png",
       "bounds": {
-        "x": 331,
-        "y": 916,
-        "w": 34,
-        "h": 61
+        "x": 341.4,
+        "y": 917.5,
+        "w": 18.7,
+        "h": 55.0
       },
       "visible": true,
       "opacity": 1
@@ -337,7 +418,7 @@
       "name": "Left Leg & Slouch Sock",
       "nameZh": "左腿（紫袜边与泡泡袜）",
       "group": "body",
-      "zIndex": 15,
+      "zIndex": 18,
       "pivot": [
         0.5596064814814815,
         0.48671875000000003
@@ -346,10 +427,10 @@
       "meshRows": 18,
       "src": "./model_gemini/parts/leg_L.png",
       "bounds": {
-        "x": 432,
-        "y": 517,
-        "w": 104,
-        "h": 610
+        "x": 437.96,
+        "y": 522.96,
+        "w": 92.53,
+        "h": 598.07
       },
       "visible": true,
       "opacity": 1
@@ -359,7 +440,7 @@
       "name": "Abdomen & Pelvis",
       "nameZh": "腰腹与星饰骨盆（防破口补全）",
       "group": "body",
-      "zIndex": 16,
+      "zIndex": 19,
       "pivot": [
         0.4994212962962963,
         0.4154079861111111
@@ -377,11 +458,99 @@
       "opacity": 1
     },
     {
+      "id": "coat_flap_R_back",
+      "name": "Right Waist Lapel Back Lining",
+      "nameZh": "右侧腰侧斜襟后层（星空紫内衬）",
+      "group": "accessory",
+      "zIndex": 20,
+      "pivot": [
+        0.44988425925925923,
+        0.36309027777777775
+      ],
+      "meshCols": 8,
+      "meshRows": 12,
+      "src": "./model_gemini/parts/coat_flap_R_back.png",
+      "bounds": {
+        "x": 285.22,
+        "y": 407.71,
+        "w": 116.57,
+        "h": 234.13
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "skirt_petticoat_front",
+      "name": "Front White Ruffled Petticoat",
+      "nameZh": "前层白色荷叶边前裙摆（纯前层·无后沿）",
+      "group": "body",
+      "zIndex": 21,
+      "pivot": [
+        0.499421,
+        0.400608
+      ],
+      "meshCols": 16,
+      "meshRows": 14,
+      "src": "./model_gemini/parts/skirt_petticoat_front.png",
+      "bounds": {
+        "x": 278.0,
+        "y": 461.0,
+        "w": 307.0,
+        "h": 190.5
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "star_charm_skirt_R_tip",
+      "name": "Skirt Left-Tip Star Charm",
+      "nameZh": "裙摆尖角星芒挂饰（2K自带金环）",
+      "group": "accessory",
+      "zIndex": 22,
+      "pivot": [
+        0.372222,
+        0.630208
+      ],
+      "meshCols": 4,
+      "meshRows": 4,
+      "src": "./model_gemini/parts/star_charm_skirt_R_tip.png",
+      "bounds": {
+        "x": 300.31,
+        "y": 721.73,
+        "w": 42.58,
+        "h": 57.0
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "skirt_pleated",
+      "name": "Starry Layered Skirt",
+      "nameZh": "深蓝星空外裙（前外层·独立分层）",
+      "group": "body",
+      "zIndex": 23,
+      "pivot": [
+        0.4878472222222222,
+        0.41302083333333334
+      ],
+      "meshCols": 16,
+      "meshRows": 14,
+      "src": "./model_gemini/parts/skirt_pleated.png",
+      "bounds": {
+        "x": 249.0,
+        "y": 441.5,
+        "w": 321.5,
+        "h": 287.0
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
       "id": "coat_flap_R",
       "name": "Right Front Waist Lapel",
-      "nameZh": "右侧前腰斜襟",
+      "nameZh": "右侧前腰斜襟前层（深蓝金边）",
       "group": "accessory",
-      "zIndex": 17,
+      "zIndex": 24,
       "pivot": [
         0.44988425925925923,
         0.36309027777777775
@@ -390,54 +559,32 @@
       "meshRows": 12,
       "src": "./model_gemini/parts/coat_flap_R.png",
       "bounds": {
-        "x": 279,
-        "y": 401,
-        "w": 129,
-        "h": 248
+        "x": 285.22,
+        "y": 407.71,
+        "w": 116.57,
+        "h": 234.13
       },
       "visible": true,
       "opacity": 1
     },
     {
-      "id": "coat_flap_L",
-      "name": "Left Front Waist Mini-Flap",
-      "nameZh": "左侧前腰紫菱小下摆",
+      "id": "coat_flap_L_front",
+      "name": "Left Front Waist Lapel",
+      "nameZh": "左侧前腰斜襟前层（深蓝金边）",
       "group": "accessory",
-      "zIndex": 18,
+      "zIndex": 25,
       "pivot": [
         0.5539351851851853,
         0.36645833333333333
       ],
       "meshCols": 8,
       "meshRows": 14,
-      "src": "./model_gemini/parts/coat_flap_L.png",
+      "src": "./model_gemini/parts/coat_flap_L_front.png",
       "bounds": {
-        "x": 456,
-        "y": 402,
-        "w": 162,
-        "h": 320
-      },
-      "visible": true,
-      "opacity": 1
-    },
-    {
-      "id": "star_charm_flap_L",
-      "name": "Left Mini-Flap Star Charm",
-      "nameZh": "左侧小下摆星芒挂饰（独立物理）",
-      "group": "accessory",
-      "zIndex": 19,
-      "pivot": [
-        0.6666666666666666,
-        0.59375
-      ],
-      "meshCols": 4,
-      "meshRows": 4,
-      "src": "./model_gemini/parts/star_charm_flap_L.png",
-      "bounds": {
-        "x": 555,
-        "y": 673,
-        "w": 48,
-        "h": 63
+        "x": 461.73,
+        "y": 407.27,
+        "w": 150.08,
+        "h": 308.07
       },
       "visible": true,
       "opacity": 1
@@ -447,7 +594,7 @@
       "name": "Chest Halter & Neck",
       "nameZh": "胸部挂脖上衣与颈部（立体呼吸）",
       "group": "body",
-      "zIndex": 20,
+      "zIndex": 26,
       "pivot": [
         0.5,
         0.2552083333333333
@@ -456,10 +603,10 @@
       "meshRows": 18,
       "src": "./model_gemini/parts/body_chest.png",
       "bounds": {
-        "x": 355,
-        "y": 229,
-        "w": 155,
-        "h": 214
+        "x": 361.41,
+        "y": 236.81,
+        "w": 142.18,
+        "h": 199.76
       },
       "visible": true,
       "opacity": 1
@@ -469,7 +616,7 @@
       "name": "Dynamic Chin Shadow",
       "nameZh": "动态下颌颈影",
       "group": "body",
-      "zIndex": 21,
+      "zIndex": 27,
       "pivot": [
         0.5,
         0.22743055555555555
@@ -488,67 +635,23 @@
       "clipBy": "body_chest"
     },
     {
-      "id": "skirt_pleated",
-      "name": "Starry Layered Skirt",
-      "nameZh": "星空分层裙摆（布料物理）",
-      "group": "body",
-      "zIndex": 22,
-      "pivot": [
-        0.4878472222222222,
-        0.41302083333333334
-      ],
-      "meshCols": 16,
-      "meshRows": 14,
-      "src": "./model_gemini/parts/skirt_pleated.png",
-      "bounds": {
-        "x": 251,
-        "y": 449,
-        "w": 341,
-        "h": 293
-      },
-      "visible": true,
-      "opacity": 1
-    },
-    {
-      "id": "star_charm_skirt_R_tip",
-      "name": "Skirt Left-Tip Star Charm",
-      "nameZh": "裙摆尖角星芒挂饰（穿环+垂直物理）",
-      "group": "accessory",
-      "zIndex": 23,
-      "pivot": [
-        0.3761574074074074,
-        0.6380208333333334
-      ],
-      "meshCols": 4,
-      "meshRows": 4,
-      "src": "./model_gemini/parts/star_charm_skirt_R_tip.png",
-      "bounds": {
-        "x": 295,
-        "y": 723,
-        "w": 56,
-        "h": 75
-      },
-      "visible": true,
-      "opacity": 1
-    },
-    {
       "id": "star_charm_skirt_R_chain",
       "name": "Skirt Chain Star Charm",
-      "nameZh": "裙摆细链星芒挂饰（独立物理）",
+      "nameZh": "裙摆细链末端粉紫星（2K原画斜角重制）",
       "group": "accessory",
-      "zIndex": 24,
+      "zIndex": 28,
       "pivot": [
-        0.3414351851851852,
-        0.5399305555555556
+        0.340856,
+        0.531944
       ],
       "meshCols": 4,
       "meshRows": 4,
       "src": "./model_gemini/parts/star_charm_skirt_R_chain.png",
       "bounds": {
-        "x": 269,
-        "y": 612,
-        "w": 45,
-        "h": 62
+        "x": 266.46,
+        "y": 613.35,
+        "w": 39.07,
+        "h": 54.5
       },
       "visible": true,
       "opacity": 1
@@ -556,21 +659,21 @@
     {
       "id": "star_charm_skirt_L",
       "name": "Skirt Front Big Star Charm",
-      "nameZh": "前裙大蓝紫星芒挂饰（独立物理）",
+      "nameZh": "前裙大蓝紫星芒挂饰（2K原画斜角重制）",
       "group": "accessory",
-      "zIndex": 25,
+      "zIndex": 29,
       "pivot": [
-        0.5717592592592593,
-        0.4461805555555556
+        0.56713,
+        0.438802
       ],
       "meshCols": 4,
       "meshRows": 4,
       "src": "./model_gemini/parts/star_charm_skirt_L.png",
       "bounds": {
-        "x": 476,
-        "y": 505,
-        "w": 62,
-        "h": 81
+        "x": 474.39,
+        "y": 506.38,
+        "w": 56.19,
+        "h": 69.5
       },
       "visible": true,
       "opacity": 1
@@ -578,12 +681,12 @@
     {
       "id": "hair_bun_R",
       "name": "Right Side Hair Bun",
-      "nameZh": "右侧丸子头",
+      "nameZh": "右侧丸子头（完整圆球重绘）",
       "group": "hair",
-      "zIndex": 26,
+      "zIndex": 30,
       "pivot": [
-        0.40731481481481485,
-        0.14804687500000002
+        0.407407,
+        0.142361
       ],
       "meshCols": 6,
       "meshRows": 6,
@@ -591,8 +694,8 @@
       "bounds": {
         "x": 301.42,
         "y": 126.48,
-        "w": 55.2,
-        "h": 99.73
+        "w": 76.25,
+        "h": 99.75
       },
       "visible": true,
       "opacity": 1
@@ -600,21 +703,21 @@
     {
       "id": "hair_bun_L",
       "name": "Left Side Hair Bun",
-      "nameZh": "左侧丸子头",
+      "nameZh": "左侧丸子头（完整圆球重绘）",
       "group": "hair",
-      "zIndex": 27,
+      "zIndex": 31,
       "pivot": [
-        0.590787037037037,
-        0.13315972222222222
+        0.592593,
+        0.135417
       ],
       "meshCols": 6,
       "meshRows": 6,
       "src": "./model_gemini/parts/hair_bun_L.png",
       "bounds": {
-        "x": 509.38,
-        "y": 123.48,
-        "w": 42.03,
-        "h": 70.88
+        "x": 489.38,
+        "y": 122.98,
+        "w": 62.0,
+        "h": 71.0
       },
       "visible": true,
       "opacity": 1
@@ -624,7 +727,7 @@
       "name": "Right Ear",
       "nameZh": "右耳（2K高清）",
       "group": "head",
-      "zIndex": 28,
+      "zIndex": 32,
       "pivot": [
         0.452218,
         0.18579
@@ -646,7 +749,7 @@
       "name": "Left Ear",
       "nameZh": "左耳（2K高清）",
       "group": "head",
-      "zIndex": 29,
+      "zIndex": 33,
       "pivot": [
         0.547793,
         0.18579
@@ -668,7 +771,7 @@
       "name": "Right Chest Wisp Hair",
       "nameZh": "右侧胸前垂发（2K高清）",
       "group": "hair",
-      "zIndex": 30,
+      "zIndex": 34,
       "pivot": [
         0.448062,
         0.141561
@@ -690,7 +793,7 @@
       "name": "Left Chest Wisp Hair",
       "nameZh": "左侧胸前垂发（2K高清）",
       "group": "hair",
-      "zIndex": 31,
+      "zIndex": 35,
       "pivot": [
         0.551988,
         0.142093
@@ -712,7 +815,7 @@
       "name": "Right Star Earring",
       "nameZh": "右星芒耳坠（2K独立物理）",
       "group": "accessory",
-      "zIndex": 32,
+      "zIndex": 36,
       "pivot": [
         0.44537,
         0.197569
@@ -734,7 +837,7 @@
       "name": "Left Star Earring",
       "nameZh": "左星芒耳坠（2K独立物理）",
       "group": "accessory",
-      "zIndex": 33,
+      "zIndex": 37,
       "pivot": [
         0.55463,
         0.197569
@@ -756,10 +859,10 @@
       "name": "Right Cat Ear",
       "nameZh": "右猫耳（2K高清）",
       "group": "accessory",
-      "zIndex": 34,
+      "zIndex": 38,
       "pivot": [
-        0.455651,
-        0.127511
+        0.435185,
+        0.107639
       ],
       "meshCols": 10,
       "meshRows": 10,
@@ -778,10 +881,10 @@
       "name": "Left Cat Ear",
       "nameZh": "左猫耳（2K高清）",
       "group": "accessory",
-      "zIndex": 35,
+      "zIndex": 39,
       "pivot": [
-        0.544187,
-        0.134637
+        0.564815,
+        0.107639
       ],
       "meshCols": 10,
       "meshRows": 10,
@@ -800,7 +903,7 @@
       "name": "Face Base",
       "nameZh": "脸部轮廓（2K高清）",
       "group": "head",
-      "zIndex": 36,
+      "zIndex": 40,
       "pivot": [
         0.499711,
         0.17537
@@ -822,7 +925,7 @@
       "name": "Nose",
       "nameZh": "鼻子（2K高清）",
       "group": "face",
-      "zIndex": 37,
+      "zIndex": 41,
       "pivot": [
         0.499184,
         0.192244
@@ -844,7 +947,7 @@
       "name": "Right Eye Sclera",
       "nameZh": "右眼白（2K高清）",
       "group": "face",
-      "zIndex": 38,
+      "zIndex": 42,
       "pivot": [
         0.463235,
         0.176306
@@ -866,7 +969,7 @@
       "name": "Left Eye Sclera",
       "nameZh": "左眼白（2K高清）",
       "group": "face",
-      "zIndex": 39,
+      "zIndex": 43,
       "pivot": [
         0.536094,
         0.176306
@@ -888,7 +991,7 @@
       "name": "Right Eye Iris",
       "nameZh": "右眼虹膜·粉红（2K高清）",
       "group": "face",
-      "zIndex": 40,
+      "zIndex": 44,
       "pivot": [
         0.4661,
         0.175716
@@ -911,7 +1014,7 @@
       "name": "Left Eye Iris",
       "nameZh": "左眼虹膜·金黄（2K高清）",
       "group": "face",
-      "zIndex": 41,
+      "zIndex": 45,
       "pivot": [
         0.533356,
         0.175543
@@ -934,7 +1037,7 @@
       "name": "Right Eye Bottom Glow",
       "nameZh": "右眼底反光（2K高清）",
       "group": "face",
-      "zIndex": 42,
+      "zIndex": 46,
       "pivot": [
         0.464913,
         0.181207
@@ -957,7 +1060,7 @@
       "name": "Left Eye Bottom Glow",
       "nameZh": "左眼底反光（2K高清）",
       "group": "face",
-      "zIndex": 43,
+      "zIndex": 47,
       "pivot": [
         0.531412,
         0.180833
@@ -980,7 +1083,7 @@
       "name": "Right Eye Main Highlight",
       "nameZh": "右眼主高光（2K果冻）",
       "group": "face",
-      "zIndex": 44,
+      "zIndex": 48,
       "pivot": [
         0.467257,
         0.171727
@@ -1003,7 +1106,7 @@
       "name": "Left Eye Main Highlight",
       "nameZh": "左眼主高光（2K果冻）",
       "group": "face",
-      "zIndex": 45,
+      "zIndex": 49,
       "pivot": [
         0.533495,
         0.171337
@@ -1026,7 +1129,7 @@
       "name": "Right Eye Sub Highlight",
       "nameZh": "右眼副高光（2K果冻）",
       "group": "face",
-      "zIndex": 46,
+      "zIndex": 50,
       "pivot": [
         0.467488,
         0.17388
@@ -1049,7 +1152,7 @@
       "name": "Left Eye Sub Highlight",
       "nameZh": "左眼副高光（2K果冻）",
       "group": "face",
-      "zIndex": 47,
+      "zIndex": 51,
       "pivot": [
         0.533391,
         0.173411
@@ -1072,7 +1175,7 @@
       "name": "Right Starry Sparkle",
       "nameZh": "右眼星芒（星星眼）",
       "group": "face",
-      "zIndex": 48,
+      "zIndex": 52,
       "pivot": [
         0.4661,
         0.17572
@@ -1095,7 +1198,7 @@
       "name": "Left Starry Sparkle",
       "nameZh": "左眼星芒（星星眼）",
       "group": "face",
-      "zIndex": 49,
+      "zIndex": 53,
       "pivot": [
         0.533356,
         0.175547
@@ -1118,7 +1221,7 @@
       "name": "Right Lower Lashes",
       "nameZh": "右下睫毛（2K高清）",
       "group": "face",
-      "zIndex": 50,
+      "zIndex": 54,
       "pivot": [
         0.462668,
         0.184592
@@ -1140,7 +1243,7 @@
       "name": "Left Lower Lashes",
       "nameZh": "左下睫毛（2K高清）",
       "group": "face",
-      "zIndex": 51,
+      "zIndex": 55,
       "pivot": [
         0.536753,
         0.184497
@@ -1162,7 +1265,7 @@
       "name": "Right Upper Lashes",
       "nameZh": "右上睫毛（2K高清）",
       "group": "face",
-      "zIndex": 52,
+      "zIndex": 56,
       "pivot": [
         0.459074,
         0.171332
@@ -1184,7 +1287,7 @@
       "name": "Left Upper Lashes",
       "nameZh": "左上睫毛（2K高清）",
       "group": "face",
-      "zIndex": 53,
+      "zIndex": 57,
       "pivot": [
         0.540284,
         0.171063
@@ -1206,7 +1309,7 @@
       "name": "Right Eyelid Crease",
       "nameZh": "右双眼皮（2K高清）",
       "group": "face",
-      "zIndex": 54,
+      "zIndex": 58,
       "pivot": [
         0.470156,
         0.165469
@@ -1228,7 +1331,7 @@
       "name": "Left Eyelid Crease",
       "nameZh": "左双眼皮（2K高清）",
       "group": "face",
-      "zIndex": 55,
+      "zIndex": 59,
       "pivot": [
         0.527911,
         0.165473
@@ -1250,7 +1353,7 @@
       "name": "Right Closed Smile",
       "nameZh": "右眼微笑闭眼",
       "group": "face",
-      "zIndex": 56,
+      "zIndex": 60,
       "pivot": [
         0.463241,
         0.176311
@@ -1272,7 +1375,7 @@
       "name": "Left Closed Smile",
       "nameZh": "左眼微笑闭眼",
       "group": "face",
-      "zIndex": 57,
+      "zIndex": 61,
       "pivot": [
         0.5361,
         0.176311
@@ -1294,7 +1397,7 @@
       "name": "Mouth Cavity & Tongue",
       "nameZh": "口腔与舌头（2K高清）",
       "group": "face",
-      "zIndex": 58,
+      "zIndex": 62,
       "pivot": [
         0.499763,
         0.203474
@@ -1316,7 +1419,7 @@
       "name": "Upper Teeth & Fangs",
       "nameZh": "小虎牙上排牙齿（2K高清）",
       "group": "face",
-      "zIndex": 59,
+      "zIndex": 63,
       "pivot": [
         0.499659,
         0.200887
@@ -1339,7 +1442,7 @@
       "name": "Rounded Pout O/U",
       "nameZh": "嘟嘴圆唇（O/U 专用）",
       "group": "face",
-      "zIndex": 60,
+      "zIndex": 64,
       "pivot": [
         0.49985,
         0.209627
@@ -1361,7 +1464,7 @@
       "name": "Closed Mouth",
       "nameZh": "闭合微笑嘴（2K高清）",
       "group": "face",
-      "zIndex": 61,
+      "zIndex": 65,
       "pivot": [
         0.49985,
         0.204388
@@ -1383,7 +1486,7 @@
       "name": "Right Eyebrow",
       "nameZh": "右眉（2K高清）",
       "group": "face",
-      "zIndex": 62,
+      "zIndex": 66,
       "pivot": [
         0.461418,
         0.152361
@@ -1405,7 +1508,7 @@
       "name": "Left Eyebrow",
       "nameZh": "左眉（2K高清）",
       "group": "face",
-      "zIndex": 63,
+      "zIndex": 67,
       "pivot": [
         0.536562,
         0.152188
@@ -1427,7 +1530,7 @@
       "name": "Right Inner Forehead Bangs Petal",
       "nameZh": "右额副刘海瓣（独立三瓣·右）",
       "group": "hair",
-      "zIndex": 64,
+      "zIndex": 68,
       "pivot": [
         0.49074074074074076,
         0.08333333333333333
@@ -1449,7 +1552,7 @@
       "name": "Left Inner Forehead Bangs Petal",
       "nameZh": "左额副刘海瓣（独立三瓣·左）",
       "group": "hair",
-      "zIndex": 65,
+      "zIndex": 69,
       "pivot": [
         0.506944,
         0.084201
@@ -1471,7 +1574,7 @@
       "name": "Center Forehead Bangs Petal",
       "nameZh": "正中主刘海瓣（独立三瓣·中）",
       "group": "hair",
-      "zIndex": 66,
+      "zIndex": 70,
       "pivot": [
         0.4976851851851852,
         0.09027777777777778
@@ -1491,21 +1594,21 @@
     {
       "id": "hair_bangs_cheek_R",
       "name": "Right Cheek Bangs",
-      "nameZh": "右侧包脸短鬓角（前层大幅摆动）",
+      "nameZh": "右侧包脸短鬓角（一体2K无缝）",
       "group": "hair",
-      "zIndex": 67,
+      "zIndex": 71,
       "pivot": [
-        0.4783796296296296,
-        0.08645833333333333
+        0.501351,
+        0.07881
       ],
       "meshCols": 12,
       "meshRows": 14,
       "src": "./model_gemini/parts/hair_bangs_cheek_R.png",
       "bounds": {
-        "x": 332,
-        "y": 78,
-        "w": 110,
-        "h": 186
+        "x": 339.61,
+        "y": 85.95,
+        "w": 98.56,
+        "h": 172.44
       },
       "visible": true,
       "opacity": 1
@@ -1513,21 +1616,21 @@
     {
       "id": "hair_bangs_cheek_L",
       "name": "Left Cheek Bangs",
-      "nameZh": "左侧包脸短鬓角（前层大幅摆动）",
+      "nameZh": "左侧包脸短鬓角（一体2K无缝）",
       "group": "hair",
-      "zIndex": 68,
+      "zIndex": 72,
       "pivot": [
-        0.5188194444444444,
-        0.08569444444444445
+        0.501351,
+        0.07881
       ],
       "meshCols": 12,
       "meshRows": 14,
       "src": "./model_gemini/parts/hair_bangs_cheek_L.png",
       "bounds": {
-        "x": 422,
-        "y": 78,
-        "w": 99,
-        "h": 175
+        "x": 431.33,
+        "y": 85.95,
+        "w": 86.39,
+        "h": 160.93
       },
       "visible": true,
       "opacity": 1
@@ -1537,7 +1640,7 @@
       "name": "Bouncy Ahoge",
       "nameZh": "独立呆毛（高弹物理）",
       "group": "hair",
-      "zIndex": 69,
+      "zIndex": 73,
       "pivot": [
         0.5038773148148148,
         0.08194444444444444
@@ -1559,7 +1662,7 @@
       "name": "Star Hairpin Cluster",
       "nameZh": "四芒星发卡",
       "group": "accessory",
-      "zIndex": 70,
+      "zIndex": 74,
       "pivot": [
         0.5857638888888889,
         0.13671875
@@ -1581,7 +1684,7 @@
       "name": "Right Floating Star",
       "nameZh": "右侧悬浮星芒",
       "group": "accessory",
-      "zIndex": 71,
+      "zIndex": 75,
       "pivot": [
         0.27488425925925924,
         0.23307291666666666
@@ -1590,10 +1693,10 @@
       "meshRows": 4,
       "src": "./model_gemini/parts/star_float_R.png",
       "bounds": {
-        "x": 199,
-        "y": 222,
-        "w": 77,
-        "h": 93
+        "x": 205.1,
+        "y": 229.09,
+        "w": 64.8,
+        "h": 79.75
       },
       "visible": true,
       "opacity": 1
@@ -1603,7 +1706,7 @@
       "name": "Left Floating Star",
       "nameZh": "左侧悬浮星芒",
       "group": "accessory",
-      "zIndex": 72,
+      "zIndex": 76,
       "pivot": [
         0.7118055555555556,
         0.1779513888888889
@@ -1612,10 +1715,10 @@
       "meshRows": 4,
       "src": "./model_gemini/parts/star_float_L.png",
       "bounds": {
-        "x": 570,
-        "y": 151,
-        "w": 90,
-        "h": 108
+        "x": 576.13,
+        "y": 157.32,
+        "w": 78.19,
+        "h": 95.82
       },
       "visible": true,
       "opacity": 1

@@ -69,6 +69,12 @@ export class Live2DPhysicsEngine {
     { length: 1.52, reaction: 0.84, damping: 3.6, stiffness: 25, scale: 1.02 },
   ]);
 
+  // Independent Inner White Ruffled Petticoat 2-Stage Chain (softer, slightly slower & lingering secondary ripple!)
+  private petticoatChain = new MultiPendulumChain([
+    { length: 1.04, reaction: 0.54, damping: 3.35, stiffness: 21, scale: 0.74 },
+    { length: 1.44, reaction: 0.76, damping: 2.55, stiffness: 14.8, scale: 0.92 },
+  ]);
+
   private ribbonChain = new MultiPendulumChain([
     { length: 1.15, reaction: 0.96, damping: 4.1, stiffness: 30, scale: 0.98 },
     { length: 1.45, reaction: 1.08, damping: 3.6, stiffness: 24, scale: 1.12 },
@@ -88,11 +94,28 @@ export class Live2DPhysicsEngine {
     { length: 0.64, reaction: 1.2, damping: 2.55, stiffness: 42, scale: 1.0 },
   ]);
 
+  // Independent Crisp Metallic Earring Pendulums (asymmetric micro-frequency for natural lively dangle!)
+  private earringRChain = new MultiPendulumChain([
+    { length: 0.52, reaction: 1.55, damping: 1.85, stiffness: 46, scale: 1.0 },
+  ]);
+
+  private earringLChain = new MultiPendulumChain([
+    { length: 0.56, reaction: 1.50, damping: 1.98, stiffness: 42, scale: 1.0 },
+  ]);
+
   private whaleTailChain = new MultiPendulumChain([
     { length: 1.05, reaction: 0.9, damping: 3.4, stiffness: 28, scale: 0.85 },
     { length: 1.35, reaction: 1.15, damping: 2.8, stiffness: 22, scale: 1.05 },
     { length: 1.65, reaction: 1.35, damping: 2.3, stiffness: 17, scale: 1.2 },
   ]);
+
+  // Bust 2D spring state (normalized offsets; +Y = sag down in canvas space)
+  private bustX = 0;
+  private bustVX = 0;
+  private bustY = 0;
+  private bustVY = 0;
+  private prevBodyY = 0;
+  private prevBreath = 0.5;
 
   private prevAngleX = 0;
   private prevAngleY = 0;
@@ -126,11 +149,18 @@ export class Live2DPhysicsEngine {
     this.eyeJellyYChain.reset();
     this.lashWiggleChain.reset();
     this.skirtChain.reset();
+    this.petticoatChain.reset();
     this.ribbonChain.reset();
     this.charmSkirtChain.reset();
     this.charmRibbonChain.reset();
     this.charmLegChain.reset();
+    this.earringRChain.reset();
+    this.earringLChain.reset();
     this.whaleTailChain.reset();
+    this.bustX = 0;
+    this.bustVX = 0;
+    this.bustY = 0;
+    this.bustVY = 0;
     this.prevSkirtSway = 0;
     this.prevRibbonSway = 0;
     this.prevLegSpread = 0;
@@ -201,6 +231,8 @@ export class Live2DPhysicsEngine {
         this.prevAngleZ = out.ParamAngleZ;
         this.prevBodyX = out.ParamBodyAngleX;
         this.prevBodyZ = out.ParamBodyAngleZ;
+        this.prevBodyY = out.ParamBodyAngleY;
+        this.prevBreath = out.ParamBreath;
         this.prevGazeX = out.ParamEyeBallX;
         this.prevGazeY = out.ParamEyeBallY;
         this.prevEyeOpen = avgEyeOpen;
@@ -343,6 +375,22 @@ export class Live2DPhysicsEngine {
       out.ParamSkirtSway = skirtMid;
       out.ParamSkirtSway2 = skirtHem;
 
+      // Inner White Ruffled Petticoat (independent softer spring, phase-lagged & airy secondary sway!)
+      const breezePetticoat =
+        Math.sin(this.elapsed * 1.68 + 1.95) * 0.048 + Math.sin(this.elapsed * 2.95 + 0.7) * 0.015;
+      const petticoatImpulse =
+        Math.tanh(((-vbx * 0.034 - vbz * 0.044 - vx * 0.005 - vLegStep * 0.19) * 16 * clothMult) / 70) * 70;
+      this.petticoatChain.stepInto(
+        dt,
+        (bodyGravityTilt * 0.84 + breezePetticoat * 0.78) * clothMult,
+        petticoatImpulse,
+        kMult * 0.86,
+        dMult * 0.88,
+        this.stageScratch
+      );
+      out.ParamPetticoatSway = this.stageScratch[0];
+      out.ParamPetticoatSway2 = this.stageScratch[1];
+
       // Dangling Tech Ribbons & Hip Pouch 2-Stage Chain
       const ribbonImpulse = Math.tanh((clothImpulse * 0.76) / 100) * 100;
       this.ribbonChain.stepInto(
@@ -376,6 +424,33 @@ export class Live2DPhysicsEngine {
       this.charmLegChain.stepInto(dt, 0, charmLegImpulse, kMult * 0.98, dMult, this.stageScratch);
       out.ParamCharmLegSway = this.stageScratch[0];
 
+      // Independent Lively Star Earrings (crisp low-damping metallic pendulum reacting to head snaps, tilt & steps!)
+      const earBaseImp =
+        (-vx * 0.045 - vz * 0.058 - vbx * 0.036 - vbz * 0.048 - vLegStep * 0.62) * 20;
+      const earGravityTarget =
+        (-out.ParamAngleZ / 30) * 0.58 + (-out.ParamBodyAngleZ / 15) * 0.24;
+      const earImpR = Math.tanh((earBaseImp + vy * 0.012 * 10) / 34) * 34;
+      const earImpL = Math.tanh((earBaseImp - vy * 0.012 * 10) / 34) * 34;
+      this.earringRChain.stepInto(
+        dt,
+        earGravityTarget + Math.sin(this.elapsed * 2.35 + 0.4) * 0.03,
+        earImpR,
+        kMult * 0.96,
+        dMult * 0.88,
+        this.stageScratch
+      );
+      out.ParamEarringSwayR = this.stageScratch[0];
+
+      this.earringLChain.stepInto(
+        dt,
+        earGravityTarget + Math.sin(this.elapsed * 2.05 + 2.2) * 0.03,
+        earImpL,
+        kMult * 0.92,
+        dMult * 0.90,
+        this.stageScratch
+      );
+      out.ParamEarringSwayL = this.stageScratch[0];
+
       this.prevSkirtSway = skirtHem;
       this.prevRibbonSway = ribTip;
       this.prevLegSpread = out.ParamLegSpread ?? 0;
@@ -399,6 +474,13 @@ export class Live2DPhysicsEngine {
         this.stageScratch
       );
       out.ParamTailSway = Math.max(-1.2, Math.min(1.2, this.stageScratch[2]));
+
+      this.stepBust(dt, out, config, vx, vy, vbx, vbz, vLegStep);
+    } else {
+      // Drop the spring state too, so re-enabling starts from rest instead of a frozen jolt.
+      this.bustX = this.bustVX = this.bustY = this.bustVY = 0;
+      out.ParamBustX = 0;
+      out.ParamBustY = 0;
     }
 
     this.prevAngleX = out.ParamAngleX;
@@ -406,10 +488,78 @@ export class Live2DPhysicsEngine {
     this.prevAngleZ = out.ParamAngleZ;
     this.prevBodyX = out.ParamBodyAngleX;
     this.prevBodyZ = out.ParamBodyAngleZ;
+    this.prevBodyY = out.ParamBodyAngleY;
+    this.prevBreath = out.ParamBreath;
     this.prevGazeX = out.ParamEyeBallX;
     this.prevGazeY = out.ParamEyeBallY;
     this.prevEyeOpen = (out.ParamEyeLOpen + out.ParamEyeROpen) * 0.5;
 
     return out;
+  }
+
+  /**
+   * Bust physics: an under-damped 2D mass-spring hung from the rib cage (ported from upstream main).
+   */
+  private stepBust(
+    dt: number,
+    out: ParamValues,
+    config: PhysicsConfig,
+    vx: number,
+    vy: number,
+    vbx: number,
+    vbz: number,
+    vLegStep: number
+  ): void {
+    const intensity = Number.isFinite(config.bustIntensity) ? Math.max(0, config.bustIntensity) : 1;
+    if (intensity <= 0.0001) {
+      this.bustX = this.bustVX = this.bustY = this.bustVY = 0;
+      out.ParamBustX = 0;
+      out.ParamBustY = 0;
+      return;
+    }
+    const soft = Number.isFinite(config.bustSoftness)
+      ? Math.max(0.4, Math.min(2, config.bustSoftness))
+      : 1;
+    const vby = (out.ParamBodyAngleY - this.prevBodyY) / dt;
+    const vBreath = (out.ParamBreath - this.prevBreath) / dt;
+
+    const kY = 150 / (soft * soft);
+    const kX = 118 / (soft * soft);
+    const c = 5.2 / soft;
+
+    // Step bounce vertical excitation (subtle pulse when stepping left/right)
+    const stepBounceVel = -Math.sin(Math.PI * (out.ParamLegStep ?? 0)) * vLegStep * 1.4;
+    // Chest rises with BodyAngleY / inhale -> tissue lags downward (+Y).
+    let fy = vby * 2.7 + vBreath * 13 + vy * 0.3 + stepBounceVel;
+    // Chest swings toward +X with BodyAngleX / +roll -> tissue lags toward -X.
+    let fx = -vbx * 1.45 - vbz * 1.8 - vx * 0.25 - vLegStep * 3.2;
+    const fyMax = kY * 1.4;
+    const fxMax = kX * 1.4;
+    fy = fy > fyMax ? fyMax : fy < -fyMax ? -fyMax : fy;
+    fx = fx > fxMax ? fxMax : fx < -fxMax ? -fxMax : fx;
+
+    const targetX = (out.ParamBodyAngleZ / 12) * 0.22;
+
+    const steps = dt > 0.025 ? 2 : 1;
+    const h = dt / steps;
+    const decay = Math.exp(-c * h);
+    for (let i = 0; i < steps; i++) {
+      this.bustVY += (fy - this.bustY * kY) * h;
+      this.bustVY *= decay;
+      this.bustY += this.bustVY * h;
+      this.bustVX += (fx + (targetX - this.bustX) * kX) * h;
+      this.bustVX *= decay;
+      this.bustX += this.bustVX * h;
+    }
+    const lim = 1.6;
+    if (this.bustY > lim) { this.bustY = lim; this.bustVY *= -0.3; }
+    else if (this.bustY < -lim) { this.bustY = -lim; this.bustVY *= -0.3; }
+    if (this.bustX > lim) { this.bustX = lim; this.bustVX *= -0.3; }
+    else if (this.bustX < -lim) { this.bustX = -lim; this.bustVX *= -0.3; }
+
+    // Pendulum arc: a sideways swing also lifts the tissue a little.
+    const yArc = this.bustY - 0.12 * this.bustX * this.bustX;
+    out.ParamBustX = Math.tanh(this.bustX * intensity);
+    out.ParamBustY = Math.tanh(yArc * intensity);
   }
 }

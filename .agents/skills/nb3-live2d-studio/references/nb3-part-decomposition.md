@@ -4,7 +4,7 @@
 Before splitting any layer, generate or lock a single canonical **front neutral master image** (`864×1152` / `3:4` aspect ratio):
 - Symmetrical front-facing A-pose or relaxed standing pose (arms slightly away from torso so sleeves never fuse into the jacket/skirt).
 - Neutral calm expression: wide open eyes looking straight ahead, gentle closed smile, even flat-lit anime cel shading with clean dark-indigo/charcoal lineart.
-- Solid, high-contrast flat background (pure white `#FFFFFF` or chroma key `#00FF00` depending on character palette — avoid white background if character wears white outerwear; use neutral light grey or chroma green with edge de-fringing).
+- Native transparent background PNG (`alpha = 0` outside the character silhouette) — Nano Banana 3 directly supports clean transparent PNG output; do not use green screen or chroma-key backgrounds.
 
 ## 2. Commercial 47-Part Hierarchy (`zIndex 0..46`)
 
@@ -58,7 +58,7 @@ Use this exact layering hierarchy when rigging an anime character (adapt charact
 
 ## 4. Automated Rig Extraction (`scripts/process_rig.mjs`)
 Write a deterministic Node + `pngjs` pipeline that:
-1. Removes background matte via border flood-fill + chroma-spill suppression (protecting white clothing and skin highlights).
+1. Preserves native RGBA transparency from Nano Banana 3 transparent PNG outputs and applies lightweight alpha edge cleanup + 4px RGB bleed into transparent pixels (protecting white clothing, pale purple hair, and skin highlights without any chroma-keying).
 2. Aligns generated sub-sheets onto the canonical `864×1152` coordinate space using landmark/centroid alignment against the master image.
 3. Extracts facial micro-layers cleanly (separating sclera, iris, dual highlights, upper/lower lashes, crease, closed lids, mouth cavity/teeth/tongue/lips).
 4. Crops every part to its tight alpha bounding box with `pad = 8px` (prevents WebGL linear sampling edge bleed).
@@ -66,8 +66,9 @@ Write a deterministic Node + `pngjs` pipeline that:
 6. Verify extracted parts by compositing them in `zIndex` order to a sanity PNG and inspecting with `read_file` before writing renderer code.
 
 ## 5. Production Pitfalls & Field Lessons (拆件与修图避坑指南)
-1. **Native Transparent PNG > Chroma Key (`原生透明 PNG 优先`)**:
-   - When using Nano Banana 3 via `gflow-cli` or web UI, explicitly request `.png` output with a transparent background first. Direct RGBA output eliminates green-fringe spill and dirty grey artifacts on light purple hair strands, pure white collars, and fine star charms; reserve `#00FF00` chroma-key matte extraction strictly as a fallback.
+1. **Always Use Native Transparent PNG — Never Green Screen (`全程使用原生透明 PNG，禁用绿幕`)**:
+   - Nano Banana 3 (`nano3`) natively supports generating clean transparent-background `.png` assets. Always explicitly request a transparent background PNG in every prompt and never use chroma-key / green screen backgrounds, which avoids color spill and dirty artifacts on light purple hair strands, pure white collars, and fine star charms.
+   - Pack 2–4 non-overlapping parts onto a single transparent-background sprite sheet whenever practical to save generation quota.
 2. **Single-Owner Seam Line Rule (`边界线单一归属原则`)**:
    - The outline dividing two adjacent moving parts must live on **only one layer**. For shoulder/arm separation, keep the axilla (underarm) crease line exclusively on the torso (`body_inner` / `body_chest`), strip the crease stroke from the upper arms (`arm_L/R`), extend clean skin/sleeve pixels upward, and anchor arm rotation pivots at the upper shoulder-sleeve joint to eliminate black seam lines and gaps.
 3. **Generous Under-Layer Inpaint & Zero Ghost Silhouettes (`下层过饱和补全与去剪影残片`)**:

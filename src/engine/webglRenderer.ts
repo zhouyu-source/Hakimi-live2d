@@ -7,6 +7,7 @@ import {
   type RenderOptions,
   type RigManifest,
 } from '../types/live2d';
+import type { RigBustConfig } from '../characters/types';
 import { resolveCanvasPixelCoords } from '../types/petBridge';
 import { evalBezierPath1D, evalCubicWarpDeltaInto } from './bezierWarp';
 
@@ -141,9 +142,20 @@ interface UnifiedRigAnchors {
   headdressRootY: number;
 }
 
+const enum BustMode {
+  NONE = 0,
+  /** Soft cloth/skin: every vertex samples the shared bust field (zero-seam across layers). */
+  SOFT = 1,
+  /** Rigid trinket resting on the chest: translates as one piece by the field at its anchor. */
+  RIGID = 2,
+}
+
 interface LoadedPart {
   meta: Live2DPartMeta;
   role: PartRole;
+  bustMode: BustMode;
+  bustAnchorX: number;
+  bustAnchorY: number;
   sideSign: number; // +1 = L, -1 = R, 0 = neutral
   isExactId: boolean;
   isBowHead: boolean;
@@ -543,14 +555,26 @@ function classifyPartRole(meta: Live2DPartMeta): {
   if (id.startsWith('jacket_torso')) {
     return { role: PartRole.JACKET_TORSO, sideSign, isExactId: id === 'jacket_torso' };
   }
-  if (id === 'skirt_pleated') {
-    return { role: PartRole.SKIRT_PLEATED, sideSign: 0, isExactId: true };
+  if (id === 'skirt_pleated' || id === 'skirt_pleated_back') {
+    return { role: PartRole.SKIRT_PLEATED, sideSign: id === 'skirt_pleated_back' ? -1 : 0, isExactId: true };
   }
   if (id === 'skirt_back') {
     return { role: PartRole.SKIRT_BACK, sideSign: 0, isExactId: true };
   }
-  if (id === 'coat_flap_L' || id === 'coat_flap_R') {
-    return { role: PartRole.COAT_FLAP, sideSign: id === 'coat_flap_L' ? 1 : -1, isExactId: true };
+  if (id === 'skirt_petticoat_front') {
+    return { role: PartRole.SKIRT_BACK, sideSign: 1, isExactId: true };
+  }
+  if (
+    id === 'coat_flap_L' ||
+    id === 'coat_flap_L_front' ||
+    id === 'coat_flap_R' ||
+    id === 'coat_flap_R_back'
+  ) {
+    return {
+      role: PartRole.COAT_FLAP,
+      sideSign: id === 'coat_flap_L' || id === 'coat_flap_L_front' ? 1 : -1,
+      isExactId: true,
+    };
   }
   if (id.startsWith('skirt_') || id.startsWith('apron_') || id.startsWith('lace_')) {
     return { role: PartRole.CLOTH_SWAY, sideSign, isExactId: false };
@@ -596,6 +620,61 @@ function classifyPartRole(meta: Live2DPartMeta): {
     return { role: PartRole.FALLBACK_HEAD, sideSign, isExactId: false };
   }
   return { role: PartRole.FALLBACK_BODY, sideSign, isExactId: false };
+}
+
+/** Which torso layers ride the bust field, and how. Arms, skirts and legs never do. */
+function classifyBustMode(role: PartRole, meta: Live2DPartMeta, bust: RigBustConfig | null): BustMode {
+  if (!bust || bust.amount <= 0) return BustMode.NONE;
+  const b = meta.bounds;
+  const x0 = Math.min(bust.left[0], bust.right[0]) - bust.radius[0];
+  const x1 = Math.max(bust.left[0], bust.right[0]) + bust.radius[0];
+  const y0 = Math.min(bust.left[1], bust.right[1]) - bust.radius[1];
+  const y1 = Math.max(bust.left[1], bust.right[1]) + bust.radius[1];
+  if (b.x > x1 || b.x + b.w < x0 || b.y > y1 || b.y + b.h < y0) return BustMode.NONE;
+  switch (role) {
+    case PartRole.BODY_INNER:
+    case PartRole.BODY_CHEST:
+    case PartRole.BODY_GENERIC:
+    case PartRole.JACKET_TORSO:
+    case PartRole.STRAP:
+      return BustMode.SOFT;
+    case PartRole.CHEST_ACCESSORY: {
+      const id = meta.id;
+      return id.startsWith('bodice_') || id.startsWith('shoulder_lace_') ? BustMode.SOFT : BustMode.RIGID;
+    }
+    case PartRole.FALLBACK_BODY:
+      return meta.group === 'body' ? BustMode.SOFT : BustMode.RIGID;
+    default:
+      return BustMode.NONE;
+  }
+}
+
+/**
+ * Normalized mesh breakpoints along one axis: the authored uniform grid, with every coarse cell
+ * that overlaps [bandLo, bandHi] split down to ~fineStep. Keeps the original breakpoints, so
+ * vertices outside the chest band are exactly where they were.
+ */
+function buildAxisBreaks(
+  start: number,
+  len: number,
+  baseCount: number,
+  bandLo: number,
+  bandHi: number,
+  fineStep: number
+): number[] {
+  const out: number[] = [0];
+  const coarse = len / baseCount;
+  for (let i = 0; i < baseCount; i++) {
+    const a = start + i * coarse;
+    const bEnd = a + coarse;
+    const overlaps = fineStep > 0 && bEnd > bandLo && a < bandHi;
+    const subdiv = overlaps ? Math.max(1, Math.ceil(coarse / fineStep)) : 1;
+    for (let k = 1; k <= subdiv; k++) {
+      out.push((i + k / subdiv) / baseCount);
+    }
+  }
+  out[out.length - 1] = 1;
+  return out;
 }
 
 function computeUnifiedAnchors(
@@ -746,6 +825,8 @@ export class Live2DWebGLRenderer {
   private backHairWarpDy = new Float32Array(16);
   private skirtWarpDx = new Float32Array(16);
   private skirtWarpDy = new Float32Array(16);
+  private petticoatWarpDx = new Float32Array(16);
+  private petticoatWarpDy = new Float32Array(16);
   private warpOut = new Float32Array(2);
   private tmpX = 0;
   private tmpY = 0;
@@ -808,6 +889,18 @@ export class Live2DWebGLRenderer {
   private fLegStep = 0;
   private fStepShiftX = 0;
   private fStepBounceY = 0;
+  private fBustActive = false;
+  private fBustDX = 0;
+  private fBustDY = 0;
+  private fBustSquash = 0;
+  private fBustLX = 0;
+  private fBustLY = 0;
+  private fBustRX = 0;
+  private fBustRY = 0;
+  private fBustInvRx = 1;
+  private fBustInvRy = 1;
+  private fBustRx = 1;
+  private fBustRy = 1;
 
   // Uniform locations
   private uCanvasSize: WebGLUniformLocation | null = null;
@@ -992,7 +1085,8 @@ export class Live2DWebGLRenderer {
           p.role === PartRole.PROP_HAND ||
           p.role === PartRole.CAT_TAIL ||
           p.role === PartRole.STAR_FLOAT ||
-          p.role === PartRole.STAR_CHARM)
+          p.role === PartRole.STAR_CHARM ||
+          p.role === PartRole.EARRING)
     );
     this.lastParamsValid = false;
     this.resetGlStateCache();
@@ -1048,8 +1142,38 @@ export class Live2DWebGLRenderer {
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
         gl.generateMipmap(gl.TEXTURE_2D);
 
-        const cols = Math.max(2, meta.meshCols);
-        const rows = Math.max(2, meta.meshRows);
+        const baseCols = Math.max(2, meta.meshCols);
+        const baseRows = Math.max(2, meta.meshRows);
+        const classified = classifyPartRole(meta);
+        const bustMode = classifyBustMode(classified.role, meta, manifest.bust);
+        let uBreaks: number[] | null = null;
+        let vBreaks: number[] | null = null;
+        if (bustMode === BustMode.SOFT && manifest.bust) {
+          const bc = manifest.bust;
+          const fine = Math.max(4, Math.min(bc.radius[0], bc.radius[1]) / 5);
+          const ub = buildAxisBreaks(
+            meta.bounds.x,
+            meta.bounds.w,
+            baseCols,
+            Math.min(bc.left[0], bc.right[0]) - bc.radius[0],
+            Math.max(bc.left[0], bc.right[0]) + bc.radius[0],
+            fine
+          );
+          const vb = buildAxisBreaks(
+            meta.bounds.y,
+            meta.bounds.h,
+            baseRows,
+            Math.min(bc.left[1], bc.right[1]) - bc.radius[1],
+            Math.max(bc.left[1], bc.right[1]) + bc.radius[1],
+            fine
+          );
+          if (ub.length * vb.length <= 65535) {
+            uBreaks = ub;
+            vBreaks = vb;
+          }
+        }
+        const cols = uBreaks ? uBreaks.length - 1 : baseCols;
+        const rows = vBreaks ? vBreaks.length - 1 : baseRows;
         const vertCount = (cols + 1) * (rows + 1);
         const basePositions = new Float32Array(vertCount * 2);
         const deformedPositions = new Float32Array(vertCount * 2);
@@ -1057,10 +1181,10 @@ export class Live2DWebGLRenderer {
 
         let vi = 0;
         for (let r = 0; r <= rows; r++) {
-          const v = r / rows;
+          const v = vBreaks ? vBreaks[r] : r / rows;
           const py = meta.bounds.y + v * meta.bounds.h;
           for (let c = 0; c <= cols; c++) {
-            const u = c / cols;
+            const u = uBreaks ? uBreaks[c] : c / cols;
             const px = meta.bounds.x + u * meta.bounds.w;
             basePositions[vi] = px;
             basePositions[vi + 1] = py;
@@ -1145,12 +1269,14 @@ export class Live2DWebGLRenderer {
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, wireIndexBuffer);
         gl.bindVertexArray(null);
 
-        const classified = classifyPartRole(meta);
         const rootX = meta.pivot[0];
         const rootY = meta.pivot[1];
         const loaded: LoadedPart = {
-          meta: { ...meta },
+          meta: { ...meta, bounds: { ...meta.bounds }, pivot: [...meta.pivot] as [number, number] },
           role: classified.role,
+          bustMode,
+          bustAnchorX: meta.bounds.x + meta.bounds.w * 0.5,
+          bustAnchorY: meta.bounds.y + meta.bounds.h * 0.75,
           sideSign: classified.sideSign,
           isExactId: classified.isExactId,
           isBowHead: meta.id.startsWith('bow_head_'),
@@ -1257,7 +1383,8 @@ export class Live2DWebGLRenderer {
           p.role === PartRole.PROP_HAND ||
           p.role === PartRole.CAT_TAIL ||
           p.role === PartRole.STAR_FLOAT ||
-          p.role === PartRole.STAR_CHARM)
+          p.role === PartRole.STAR_CHARM ||
+          p.role === PartRole.EARRING)
       ) {
         anyAnimProp = true;
       }
@@ -1300,6 +1427,38 @@ export class Live2DWebGLRenderer {
     const s = Math.sin(rad);
     this.tmpX = px + dx * c - dy * s;
     this.tmpY = py + dx * s + dy * c;
+  }
+
+  /**
+   * Local bust mesh-deformation field, evaluated in rest-pose canvas space (ported from upstream main).
+   */
+  private applyBustFieldInPlace(x: number, y: number): void {
+    let sdx = 0;
+    let sdy = 0;
+    let wsum = 0;
+    for (let side = 0; side < 2; side++) {
+      const cx = side === 0 ? this.fBustLX : this.fBustRX;
+      const cy = side === 0 ? this.fBustLY : this.fBustRY;
+      const lx = (x - cx) * this.fBustInvRx;
+      const ly = (y - cy) * this.fBustInvRy;
+      const d2 = lx * lx + ly * ly;
+      if (d2 >= 1) continue;
+      const f = 1 - d2;
+      const w = f * f;
+      const tRaw = (ly + 1) / 1.6;
+      const t = tRaw <= 0 ? 0 : tRaw >= 1 ? 1 : tRaw;
+      const hang = 0.35 + 0.65 * t * t * (3 - 2 * t);
+      const wh = w * hang;
+      sdx += this.fBustDX * wh - lx * this.fBustRx * this.fBustSquash * 0.5 * wh;
+      sdy += this.fBustDY * wh + ly * this.fBustRy * this.fBustSquash * wh;
+      wsum += w;
+    }
+    if (wsum > 1) {
+      sdx /= wsum;
+      sdy /= wsum;
+    }
+    this.tmpX = x + sdx;
+    this.tmpY = y + sdy;
   }
 
   private evalBodyPointInPlace(
@@ -1579,6 +1738,28 @@ export class Live2DWebGLRenderer {
     this.fMouthShiftX = this.fMouthX * 7.5;
     this.fTailTravelActive = Math.abs(p.ParamTailSway) > 0.002;
 
+    // Bust field (amplitudes in px, scaled by the rig's own amount)
+    const bust = manifest.bust;
+    const bustX = p.ParamBustX || 0;
+    const bustY = p.ParamBustY || 0;
+    if (bust && bust.amount > 0 && Math.abs(bustX) + Math.abs(bustY) > 1e-4) {
+      const amt = Math.min(1.5, bust.amount);
+      this.fBustActive = true;
+      this.fBustLX = bust.left[0];
+      this.fBustLY = bust.left[1];
+      this.fBustRX = bust.right[0];
+      this.fBustRY = bust.right[1];
+      this.fBustRx = bust.radius[0];
+      this.fBustRy = bust.radius[1];
+      this.fBustInvRx = 1 / bust.radius[0];
+      this.fBustInvRy = 1 / bust.radius[1];
+      this.fBustDX = bustX * bust.radius[0] * 0.2 * amt;
+      this.fBustDY = bustY * bust.radius[1] * 0.26 * amt;
+      this.fBustSquash = bustY * 0.09 * amt;
+    } else {
+      this.fBustActive = false;
+    }
+
     // 4. Shared 4x4 Bezier Warp Grids (computed once per deformed frame)
     this.faceWarpDx.fill(0);
     this.faceWarpDy.fill(0);
@@ -1637,6 +1818,35 @@ export class Live2DWebGLRenderer {
         -smoothAbsMid * 3.2 - side * (sMid * 2.6 + sHem * 1.6) + pleatRippleY * 0.45;
       this.skirtWarpDy[12 + c] =
         -smoothAbsHem * 7.8 - side * (sHem * 6.8 + sShear * 3.2) + pleatRippleY;
+    }
+
+    // Independent Inner White Ruffled Petticoat 4x4 Bezier Field
+    // (decoupled softer/lagging sway vs outer dark skirt; shared by front petticoat & rear lining for zero inner seam)
+    this.petticoatWarpDx.fill(0);
+    this.petticoatWarpDy.fill(0);
+    const pMid = p.ParamPetticoatSway ?? p.ParamSkirtSway * 0.7;
+    const pHem = p.ParamPetticoatSway2 ?? p.ParamSkirtSway2 * 0.7;
+    const pShear = pHem - pMid;
+    const smoothAbsPMid = Math.sqrt(pMid * pMid + 0.07) - Math.sqrt(0.07);
+    const smoothAbsPHem = Math.sqrt(pHem * pHem + 0.07) - Math.sqrt(0.07);
+    const pRow1 = pMid * 6.2;
+    const pRow2 = pMid * 11.5 + pHem * 6.0;
+    const pRow3 = pMid * 8.2 + pHem * 19.8;
+    const pFlareMid = smoothAbsPMid * 5.8 + this.fBreath * 1.8;
+    const pFlareHem = smoothAbsPHem * 11.6 + this.fBreath * 3.4;
+    for (let c = 0; c < 4; c++) {
+      const side = (c - 1.5) / 1.5;
+      const leewardBoost = 1.0 + Math.max(0, side * pHem) * 0.22;
+      const ruffleWaveY =
+        Math.sin(timeSec * 3.05 + c * 1.55 + 1.1 - pHem * 1.8) * (1.35 + smoothAbsPHem * 2.4);
+      this.petticoatWarpDx[4 + c] = pRow1 + side * pFlareMid * 0.32;
+      this.petticoatWarpDx[8 + c] = pRow2 * (0.94 + 0.06 * leewardBoost) + side * pFlareMid * 0.82;
+      this.petticoatWarpDx[12 + c] = pRow3 * leewardBoost + side * pFlareHem + pShear * 3.6 * Math.abs(side);
+      this.petticoatWarpDy[4 + c] = -smoothAbsPMid * 0.85 - side * pMid * 1.0;
+      this.petticoatWarpDy[8 + c] =
+        -smoothAbsPMid * 2.2 - side * (pMid * 1.9 + pHem * 1.2) + ruffleWaveY * 0.45;
+      this.petticoatWarpDy[12 + c] =
+        -smoothAbsPHem * 5.4 - side * (pHem * 4.8 + pShear * 2.4) + ruffleWaveY;
     }
   }
 
@@ -1795,6 +2005,15 @@ export class Live2DWebGLRenderer {
     const hdRootX = !part.isBowHead && anchors.hasHeaddressBase ? anchors.headdressRootX : rootX;
     const hdRootY = !part.isBowHead && anchors.hasHeaddressBase ? anchors.headdressRootY : rootY;
 
+    const bustSoft = this.fBustActive && part.bustMode === BustMode.SOFT;
+    let bustRigidDx = 0;
+    let bustRigidDy = 0;
+    if (this.fBustActive && part.bustMode === BustMode.RIGID) {
+      this.applyBustFieldInPlace(part.bustAnchorX, part.bustAnchorY);
+      bustRigidDx = (this.tmpX - part.bustAnchorX) * 0.8;
+      bustRigidDy = (this.tmpY - part.bustAnchorY) * 0.8;
+    }
+
     for (let i = 0; i < base.length; i += 2) {
       const bx0 = base[i];
       const by0 = base[i + 1];
@@ -1803,6 +2022,14 @@ export class Live2DWebGLRenderer {
 
       let x = bx0;
       let y = by0;
+      if (bustSoft) {
+        this.applyBustFieldInPlace(bx0, by0);
+        x = this.tmpX;
+        y = this.tmpY;
+      } else {
+        x += bustRigidDx;
+        y += bustRigidDy;
+      }
 
       switch (role) {
         case PartRole.BODY_INNER: {
@@ -1887,19 +2114,67 @@ export class Live2DWebGLRenderer {
           break;
         }
         case PartRole.SKIRT_PLEATED: {
-          evalCubicWarpDeltaInto(u, v, this.skirtWarpDx, this.skirtWarpDy, this.warpOut);
+          const isOuterBack = part.meta.id === 'skirt_pleated_back';
+          const skFront = isOuterBack ? this.partMap.get('skirt_pleated') : null;
+          if (skFront) {
+            const sb = skFront.meta.bounds;
+            const su = Math.max(0, Math.min(1, (x - sb.x) / Math.max(1, sb.w)));
+            const sv = Math.max(0, Math.min(1, (y - sb.y) / Math.max(1, sb.h)));
+            evalCubicWarpDeltaInto(su, sv, this.skirtWarpDx, this.skirtWarpDy, this.warpOut);
+          } else {
+            evalCubicWarpDeltaInto(u, v, this.skirtWarpDx, this.skirtWarpDy, this.warpOut);
+          }
           x += this.warpOut[0];
           y += this.warpOut[1];
-          this.evalBodyPointInPlace(x, y, 1.05, true, 0);
+          this.evalBodyPointInPlace(x, y, isOuterBack ? 1.03 : 1.05, true, 0);
           x = this.tmpX;
           y = this.tmpY;
           break;
         }
         case PartRole.SKIRT_BACK: {
-          evalCubicWarpDeltaInto(u, v, this.skirtWarpDx, this.skirtWarpDy, this.warpOut);
-          x += this.warpOut[0] * 0.92;
-          y += this.warpOut[1] * 0.92;
-          this.evalBodyPointInPlace(x, y, 0.94, true, 0);
+          // 里层白色荷叶裙（前白裙 skirt_petticoat_front + 后白裙 skirt_back）共享独立的内衬白裙形变场：
+          // 1) 与外层深蓝裙(skirt_pleated)物理完全分离，呈现外裙先甩、白衬裙慢半拍轻盈余振的层次拆分效果；
+          // 2) 前白裙与后白裙统一映射到前白裙坐标场，确保里层前后严密咬合、零内部破口；
+          // 3) 保持腰头贴合腹部不变，下沿平滑收窄（左翼多收拢藏于深蓝长摆内侧，且动态兜住最左翼防大幅甩动穿帮）。
+          const pfPart = this.partMap.get('skirt_petticoat_front');
+          if (pfPart) {
+            const pb = pfPart.meta.bounds;
+            const wu = Math.max(0, Math.min(1, (x - pb.x) / Math.max(1, pb.w)));
+            const wv = Math.max(0, Math.min(1, (y - pb.y) / Math.max(1, pb.h)));
+            const waistCenterX = pb.x + pb.w * 0.502;
+            const isLeftWing = x < waistCenterX;
+            const taperRate = isLeftWing ? 0.25 : 0.14;
+            const hemTaper = 1 - taperRate * Math.pow(wv, 0.92);
+            x = waistCenterX + (x - waistCenterX) * hemTaper;
+            evalCubicWarpDeltaInto(wu, wv, this.petticoatWarpDx, this.petticoatWarpDy, this.warpOut);
+            let dx = this.warpOut[0];
+            const dy = this.warpOut[1];
+
+            // 当大幅晃动产生相位差时，外层长摆会自然兜住内衬最外侧翼缘，防止从左右边缘探出
+            const skPart = this.partMap.get('skirt_pleated');
+            if (skPart) {
+              const sb = skPart.meta.bounds;
+              const su = Math.max(0, Math.min(1, (x - sb.x) / Math.max(1, sb.w)));
+              const sv = Math.max(0, Math.min(1, (y - sb.y) / Math.max(1, sb.h)));
+              evalCubicWarpDeltaInto(su, sv, this.skirtWarpDx, this.skirtWarpDy, this.warpOut);
+              const outerDx = this.warpOut[0];
+              if (wu < 0.36 && outerDx > dx) {
+                const leftMask = Math.pow((0.36 - wu) / 0.36, 1.2);
+                dx += (outerDx - dx) * leftMask * 0.85;
+              } else if (wu > 0.72 && outerDx < dx) {
+                const rightMask = Math.pow((wu - 0.72) / 0.28, 1.35);
+                dx += (outerDx - dx) * rightMask * 0.72;
+              }
+            }
+            x += dx;
+            y += dy;
+          } else {
+            evalCubicWarpDeltaInto(u, v, this.petticoatWarpDx, this.petticoatWarpDy, this.warpOut);
+            x += this.warpOut[0];
+            y += this.warpOut[1];
+          }
+          const isFrontPetticoat = part.meta.id === 'skirt_petticoat_front';
+          this.evalBodyPointInPlace(x, y, isFrontPetticoat ? 1.01 : 0.97, true, 0);
           x = this.tmpX;
           y = this.tmpY;
           break;
@@ -1916,7 +2191,7 @@ export class Live2DWebGLRenderer {
             rootY,
             (p.ParamSkirtSway * 0.06 + p.ParamRibbonSway * 0.08) * Math.min(1, v * 1.4)
           );
-          this.evalBodyPointInPlace(this.tmpX, this.tmpY, 1.03, true, 0);
+          this.evalBodyPointInPlace(this.tmpX, this.tmpY, isLeftPart ? 0.92 : 1.03, true, 0);
           x = this.tmpX;
           y = this.tmpY;
           break;
@@ -1964,7 +2239,7 @@ export class Live2DWebGLRenderer {
             const isBig = id === 'star_charm_skirt_L';
             const isTip = id === 'star_charm_skirt_R_tip';
             if (isTip) {
-              restTiltRad = -0.0846;
+              restTiltRad = 0;
               phase = 2.1;
               const ambient = Math.sin(timeSec * 2.35 + phase) * 0.022;
               swingRad = -(p.ParamCharmSkirtSway ?? 0) * 0.44 + ambient;
@@ -1989,9 +2264,9 @@ export class Live2DWebGLRenderer {
                 flPart.rootY,
                 (p.ParamSkirtSway * 0.06 + p.ParamRibbonSway * 0.08) * Math.min(1, fv * 1.4)
               );
-              this.evalBodyPointInPlace(this.tmpX, this.tmpY, 1.03, true, 0);
+              this.evalBodyPointInPlace(this.tmpX, this.tmpY, 0.92, true, 0);
             } else {
-              this.evalBodyPointInPlace(pinX, pinY, 1.03, true, 0);
+              this.evalBodyPointInPlace(pinX, pinY, 0.92, true, 0);
             }
             livePinX = this.tmpX;
             livePinY = this.tmpY;
@@ -2008,7 +2283,7 @@ export class Live2DWebGLRenderer {
             livePinX = this.tmpX;
             livePinY = this.tmpY;
             const isSock = id === 'star_charm_sock_R';
-            if (isSock) restTiltRad = -0.2596;
+            if (isSock) restTiltRad = 0;
             phase = isSock ? 6.1 : 1.7;
             const charmLeg = p.ParamCharmLegSway ?? 0;
             const ambient = Math.sin(timeSec * (isSock ? 2.75 : 2.55) + phase) * (isSock ? 0.022 : 0.018);
@@ -2018,7 +2293,7 @@ export class Live2DWebGLRenderer {
             }
           } else {
             const isLeftRib = id === 'star_charm_ribbon_L';
-            restTiltRad = isLeftRib ? -0.1877 : 0.2431;
+            restTiltRad = 0;
             const ribPart = this.partMap.get(isLeftRib ? 'ribbon_L' : 'ribbon_R');
             if (ribPart) {
               const rb = ribPart.meta.bounds;
@@ -2294,11 +2569,12 @@ export class Live2DWebGLRenderer {
         case PartRole.HAIR_BUN: {
           const sideSign = isLeftPart ? 1 : -1;
           const bounceRot = p.ParamCatEarBounce * 0.08 * sideSign;
-          x = rootX + (x - rootX) * (1 + p.ParamCatEarBounce * 0.035);
+          const perspScaleX = Math.max(0.84, 1 + p.ParamCatEarBounce * 0.035 - ax * sideSign * 0.08);
+          x = rootX + (x - rootX) * perspScaleX;
           y = rootY + (y - rootY) * (1 - p.ParamCatEarBounce * 0.025);
           this.rotate2DInPlace(x, y, rootX, rootY, bounceRot);
-          const parallaxX = -0.18 + ax * sideSign * 0.08;
-          this.applyHeadTransformInPlace(this.tmpX, this.tmpY, parallaxX, -0.06, 0.05);
+          const parallaxX = 0.42 - ax * sideSign * 0.08;
+          this.applyHeadTransformInPlace(this.tmpX, this.tmpY, parallaxX, 0.58, 0.05);
           x = this.tmpX;
           y = this.tmpY;
           break;
@@ -2310,7 +2586,7 @@ export class Live2DWebGLRenderer {
             const cb = cheekL.meta.bounds;
             const cv = Math.max(0, Math.min(1, (rootY - cb.y) / Math.max(1, cb.h)));
             const asym = 1.05;
-            const t = Math.max(0, (cv - 0.14) / 0.86);
+            const t = Math.max(0, (cv - 0.24) / 0.76);
             const midW = Math.pow(t, 1.35) * Math.sin(t * Math.PI * 0.88);
             const tipW = Math.pow(t, 1.58);
             const midSway = (p.ParamHairFront * 5.2 + p.ParamHairSide1 * 5.5) * midW * asym;
@@ -2329,8 +2605,8 @@ export class Live2DWebGLRenderer {
             const ly = this.tmpY;
             const hairpinRot = swingAngle + (midSway + tipSway) * 0.0045 + p.ParamCatEarBounce * 0.025;
             this.rotate2DInPlace(x - rootX, y - rootY, 0, 0, hairpinRot);
-            const parallaxX = 0.92 + ax * 0.12;
-            this.applyHeadTransformInPlace(lx + this.tmpX, ly + this.tmpY, parallaxX, 0.84, 0.05);
+            const parallaxX = 0.88 + ax * 0.06;
+            this.applyHeadTransformInPlace(lx + this.tmpX, ly + this.tmpY, parallaxX, 0.82, 0.05);
           } else {
             this.rotate2DInPlace(x, y, rootX, rootY, p.ParamCatEarBounce * 0.05);
             this.applyHeadTransformInPlace(this.tmpX, this.tmpY, 0.86, 0.78, 0.05);
@@ -2381,7 +2657,38 @@ export class Live2DWebGLRenderer {
           y = this.tmpY;
           break;
         }
-        case PartRole.CAT_EAR:
+        case PartRole.CAT_EAR: {
+          // 耳根斜底边完全焊死（内耳根 uOuter=0.08,v=0.33 -> 外耳根 uOuter=0.82,v=0.96），
+          // 仅中上段与耳尖做柔性折耳抖动，彻底消除耳根翘起穿帮！
+          const sideSign = isLeftPart ? 1 : -1;
+          const uOuter = isLeftPart ? u : 1 - u;
+          const vRoot = 0.26 + 0.85 * uOuter;
+          const rawH = Math.max(0, Math.min(1, (vRoot - v) / 0.86));
+          const tEar = Math.max(0, (rawH - 0.1) / 0.9);
+          const bendW = Math.pow(tEar, 1.55);
+          const tipW = Math.pow(tEar, 2.05);
+
+          const earSignal = (smileL + smileR) * 0.5 * 0.55 + p.ParamCatEarBounce;
+          const nx = sideSign * 0.65;
+          const ny = -0.76;
+          const tx = sideSign * 0.76;
+          const ty = 0.65;
+          const bendArc = earSignal * (10.0 * bendW + 5.0 * tipW);
+          const stretch = p.ParamCatEarBounce * 3.8 * bendW;
+
+          x += tx * bendArc + nx * stretch;
+          y += ty * bendArc + ny * stretch;
+
+          const perspScaleX = Math.max(0.88, 1 - ax * sideSign * 0.08 * bendW);
+          x = finRootX + (x - finRootX) * perspScaleX;
+
+          const parallaxX = 0.56 - ax * sideSign * 0.05;
+          const parallaxY = 0.68;
+          this.applyHeadTransformInPlace(x, y, parallaxX, parallaxY, 0.05);
+          x = this.tmpX;
+          y = this.tmpY;
+          break;
+        }
         case PartRole.HEAD_FIN: {
           const sideSign = isLeftPart ? 1 : -1;
           const perk =
@@ -2389,7 +2696,8 @@ export class Live2DWebGLRenderer {
           const squash = 1 + p.ParamCatEarBounce * 0.055;
           y = finRootY + (y - finRootY) * squash;
           this.rotate2DInPlace(x, y, finRootX, finRootY, perk);
-          x = finRootX + (this.tmpX - finRootX) * (1 + ax * sideSign * 0.09);
+          const perspScaleX = 1 + ax * sideSign * 0.09;
+          x = finRootX + (this.tmpX - finRootX) * perspScaleX;
           y = this.tmpY;
           this.applyHeadTransformInPlace(x, y, -0.14, 0.1, 0.05);
           x = this.tmpX;
@@ -2422,20 +2730,21 @@ export class Live2DWebGLRenderer {
         }
         case PartRole.EARRING: {
           const sideSign = isLeftPart ? 1 : -1;
-          sparkleBoost = 0.22 + 0.12 * Math.sin(timeSec * 3.1 + sideSign);
+          sparkleBoost = 0.24 + 0.14 * Math.sin(timeSec * 3.1 + sideSign);
           const earPart = this.partMap.get(isLeftPart ? 'ear_L' : 'ear_R');
           const earScaleX = Math.max(0.62, 1 + ax * sideSign * 0.2);
           const anchorX = earPart
             ? earPart.rootX + (rootX - earPart.rootX) * earScaleX
             : rootX;
           const anchorY = rootY;
-          const swing =
-            p.ParamHairSide1 * 0.11 +
-            p.ParamHairSide2 * 0.06 -
-            azRad * 0.72 +
-            Math.sin(timeSec * 2.1 + sideSign * 1.1) * 0.014;
-          const swayClamped = Math.max(-0.42, Math.min(0.42, swing));
-          this.rotate2DInPlace(x - rootX, y - rootY, 0, 0, swayClamped);
+          const earPhys = isLeftPart ? (p.ParamEarringSwayL ?? 0) : (p.ParamEarringSwayR ?? 0);
+          const ambient = Math.sin(timeSec * (isLeftPart ? 2.15 : 2.45) + sideSign * 1.2) * 0.025;
+          // 独立金属耳坠钟摆物理：自然垂向重力并叠加清脆惯性摆动与下段微弯甩尾
+          const swing = earPhys * 0.56 - azRad * 0.52 + ambient;
+          const swayClamped = Math.max(-0.68, Math.min(0.68, swing));
+          const chainLagX = earPhys * 2.2 * Math.pow(v, 1.75);
+          const bounceY = Math.abs(earPhys) * -0.9 * Math.pow(v, 1.4);
+          this.rotate2DInPlace(x - rootX + chainLagX, y - rootY + bounceY, 0, 0, swayClamped);
           this.applyHeadTransformInPlace(
             anchorX + this.tmpX,
             anchorY + this.tmpY,
@@ -2797,7 +3106,7 @@ export class Live2DWebGLRenderer {
         case PartRole.HAIR_BANGS_CHEEK: {
           const sideSign = isLeftPart ? 1 : -1;
           const asym = isLeftPart ? 1.05 : 0.95;
-          const t = Math.max(0, (v - 0.14) / 0.86);
+          const t = Math.max(0, (v - 0.24) / 0.76);
           const midW = Math.pow(t, 1.35) * Math.sin(t * Math.PI * 0.88);
           const tipW = Math.pow(t, 1.58);
           const midSway = (p.ParamHairFront * 5.2 + p.ParamHairSide1 * 5.5) * midW * asym;
@@ -2807,8 +3116,8 @@ export class Live2DWebGLRenderer {
           y -= Math.abs(tipSway) * 0.14;
           const swingAngle = (p.ParamHairFront * 0.038 + p.ParamHairSide1 * 0.042 - azRad * 0.080) * Math.pow(t, 1.32);
           this.rotate2DInPlace(x, y, rootX, rootY, swingAngle);
-          const parallaxX = 0.92 + ax * sideSign * 0.12;
-          this.applyHeadTransformInPlace(this.tmpX, this.tmpY, parallaxX, 0.84, 0.05);
+          const parallaxX = 0.88 + ax * sideSign * 0.06;
+          this.applyHeadTransformInPlace(this.tmpX, this.tmpY, parallaxX, 0.82, 0.05);
           x = this.tmpX;
           y = this.tmpY;
           break;

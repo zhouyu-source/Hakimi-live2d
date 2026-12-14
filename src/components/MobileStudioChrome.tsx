@@ -1196,6 +1196,28 @@ export const MobileStudioChrome: React.FC<MobileStudioChromeProps> = React.memo(
                     defaultValue={1.1}
                     onChange={(v) => onChangePhysics({ earBounce: v })}
                   />
+                  {capabilities.bust && (
+                    <>
+                      <StudioSlider
+                        label={t.bustIntensity}
+                        value={physicsConfig.bustIntensity}
+                        min={0}
+                        max={2.0}
+                        step={0.05}
+                        defaultValue={1.0}
+                        onChange={(v) => onChangePhysics({ bustIntensity: v })}
+                      />
+                      <StudioSlider
+                        label={t.bustSoftness}
+                        value={physicsConfig.bustSoftness}
+                        min={0.5}
+                        max={1.8}
+                        step={0.05}
+                        defaultValue={1.0}
+                        onChange={(v) => onChangePhysics({ bustSoftness: v })}
+                      />
+                    </>
+                  )}
                 </div>
               </div>
             )}

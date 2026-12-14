@@ -1,5 +1,5 @@
 import type { Live2DPartMeta } from '../types/live2d';
-import type { CharacterId, ParsedRigManifest, RigCapabilities } from './types';
+import type { CharacterId, ParsedRigManifest, RigBustConfig, RigCapabilities } from './types';
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -44,7 +44,79 @@ function fnv1aHash(str: string): string {
   return (h >>> 0).toString(16).padStart(8, '0');
 }
 
-export function deriveRigCapabilities(parts: readonly Live2DPartMeta[]): RigCapabilities {
+/** Torso layers that can host a chest region (the parts the bust field deforms). */
+export function isBustTorsoPartId(id: string): boolean {
+  return (
+    id === 'body_inner' ||
+    id === 'body_chest' ||
+    id.startsWith('body_') ||
+    id.startsWith('jacket_torso') ||
+    id.startsWith('bodice_')
+  );
+}
+
+/**
+ * Resolves the chest region for the local bust mesh-deformation field.
+ * Explicit `bust` blocks in rig.json win. `"bust": false` or `null` turns it off explicitly.
+ */
+export function resolveRigBust(
+  raw: unknown,
+  schema: 1 | 2,
+  canvasWidth: number,
+  canvasHeight: number,
+  neckPivot: readonly [number, number],
+  eyeLCenter: readonly [number, number],
+  eyeRCenter: readonly [number, number],
+  parts: readonly Live2DPartMeta[]
+): RigBustConfig | null {
+  if (raw === false || raw === null) return null;
+  if (raw !== undefined && !isRecord(raw)) {
+    throw new Error('Invalid "bust" in rig.json: expected an object, false, or null');
+  }
+  if (!parts.some((p) => isBustTorsoPartId(p.id))) return null;
+
+  if (isRecord(raw)) {
+    const left = asPair(raw.left, 'bust.left');
+    const right = asPair(raw.right, 'bust.right');
+    const radius = asPair(raw.radius, 'bust.radius');
+    const normalized =
+      schema === 1 && left[0] <= 1.5 && left[1] <= 1.5 && right[0] <= 1.5 && right[1] <= 1.5;
+    const sx = normalized ? canvasWidth : 1;
+    const sy = normalized ? canvasHeight : 1;
+    const rNorm = normalized && radius[0] <= 1.5 && radius[1] <= 1.5;
+    const amountRaw = raw.amount === undefined ? 1 : asNumber(raw.amount, 'bust.amount');
+    return {
+      left: [left[0] * sx, left[1] * sy],
+      right: [right[0] * sx, right[1] * sy],
+      radius: [
+        Math.max(4, radius[0] * (rNorm ? canvasWidth : 1)),
+        Math.max(4, radius[1] * (rNorm ? canvasHeight : 1)),
+      ],
+      amount: Math.max(0, Math.min(2, amountRaw)),
+      explicit: true,
+    };
+  }
+
+  const eyeY = (eyeLCenter[1] + eyeRCenter[1]) * 0.5;
+  const eyeDist = Math.abs(eyeLCenter[0] - eyeRCenter[0]);
+  const eyeToNeck = Math.max(eyeDist * 0.85, neckPivot[1] - eyeY);
+  const cx = neckPivot[0];
+  const cy = neckPivot[1] + eyeToNeck * 1.08;
+  const halfSep = Math.max(eyeDist * 0.54, eyeToNeck * 0.34);
+  const rx = Math.max(12, halfSep * 0.92);
+  return {
+    left: [cx + halfSep, cy],
+    right: [cx - halfSep, cy],
+    radius: [rx, rx * 0.92],
+    amount: 0.6,
+    explicit: false,
+  };
+}
+
+export function deriveRigCapabilities(
+  parts: readonly Live2DPartMeta[],
+  bust: RigBustConfig | null = null
+): RigCapabilities {
   let catEars = false;
   let fluffyTail = false;
   let whaleTail = false;
@@ -70,6 +142,7 @@ export function deriveRigCapabilities(parts: readonly Live2DPartMeta[]): RigCapa
     catEars,
     starryEyes,
     articulatedLegs,
+    bust: bust !== null && bust.amount > 0,
   };
 }
 
@@ -180,6 +253,17 @@ export function parseRigManifest(raw: unknown, packId: CharacterId): ParsedRigMa
 
   parts.sort((a, b) => a.zIndex - b.zIndex);
 
+  const bust = resolveRigBust(
+    raw.bust,
+    schema,
+    canvasWidth,
+    canvasHeight,
+    neckPivot,
+    eyeLCenter,
+    eyeRCenter,
+    parts
+  );
+
   const hashPayload = [
     packId,
     modelName,
@@ -187,6 +271,7 @@ export function parseRigManifest(raw: unknown, packId: CharacterId): ParsedRigMa
     `${canvasWidth}x${canvasHeight}`,
     headPivot.join(','),
     neckPivot.join(','),
+    bust ? `${bust.left.join(',')}|${bust.right.join(',')}|${bust.radius.join(',')}|${bust.amount}` : 'nobust',
     parts.map((p) => `${p.id}:${p.zIndex}:${p.bounds.x},${p.bounds.y},${p.bounds.w},${p.bounds.h}:${p.pivot[0].toFixed(1)},${p.pivot[1].toFixed(1)}:${p.meshCols}x${p.meshRows}:${p.src}`).join('|'),
   ].join('#');
 
@@ -204,6 +289,7 @@ export function parseRigManifest(raw: unknown, packId: CharacterId): ParsedRigMa
     eyeRCenter,
     mouthCenter,
     parts,
-    capabilities: deriveRigCapabilities(parts),
+    bust,
+    capabilities: deriveRigCapabilities(parts, bust),
   };
 }
