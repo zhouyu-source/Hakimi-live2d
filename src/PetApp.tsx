@@ -68,6 +68,7 @@ const PET_RENDER_OPTIONS: RenderOptions = {
   zoom: 1.06,
   panX: 0,
   panY: -0.04,
+  head9AxisEnabled: true,
 };
 
 const IDLE_TELEMETRY: TrackingTelemetry = {

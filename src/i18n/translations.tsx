@@ -63,6 +63,12 @@ export interface TranslationDict {
   bgChroma: string;
   switchBg: string;
   recenter: string;
+  head9AxisLabel: string;
+  head9AxisMode9: string;
+  head9AxisMode3: string;
+  head9AxisActiveHint: string;
+  head9AxisFallbackHint: string;
+  head9AxisOffHint: string;
   zoomIn: string;
   zoomOut: string;
   mobileToolbar: string;
@@ -248,6 +254,12 @@ const ZH_CN: TranslationDict = {
   bgChroma: '绿幕',
   switchBg: '切换背景',
   recenter: '居中',
+  head9AxisLabel: '头部九轴',
+  head9AxisMode9: '九轴',
+  head9AxisMode3: '三轴',
+  head9AxisActiveHint: '当前模型已启用九轴头部变形（点击切换三轴对比）',
+  head9AxisFallbackHint: '当前模型未配置九轴数据，已自动回退三轴头部',
+  head9AxisOffHint: '已切换至标准三轴头部（点击启用九轴）',
   zoomIn: '放大画布',
   zoomOut: '缩小画布',
   mobileToolbar: '移动端工具栏',
@@ -494,6 +506,12 @@ const ZH_TW: TranslationDict = {
   bgChroma: '綠幕',
   switchBg: '切換背景',
   recenter: '置中',
+  head9AxisLabel: '頭部九軸',
+  head9AxisMode9: '九軸',
+  head9AxisMode3: '三軸',
+  head9AxisActiveHint: '目前模型已啟用九軸頭部變形',
+  head9AxisFallbackHint: '目前模型未配置九軸資料，已自動回退三軸頭部',
+  head9AxisOffHint: '已切換至標準三軸頭部',
   zoomIn: '放大畫布',
   zoomOut: '縮小畫布',
   mobileToolbar: '行動版工具列',
@@ -740,6 +758,12 @@ const EN: TranslationDict = {
   bgChroma: 'Green',
   switchBg: 'Background',
   recenter: 'Reset',
+  head9AxisLabel: '9-Axis Head',
+  head9AxisMode9: '9-Axis',
+  head9AxisMode3: '3-Axis',
+  head9AxisActiveHint: '9-axis head deformation active',
+  head9AxisFallbackHint: 'Model lacks 9-axis head data; using 3-axis fallback',
+  head9AxisOffHint: 'Using standard 3-axis head',
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
   mobileToolbar: 'Mobile toolbar',
@@ -986,6 +1010,12 @@ const JA: TranslationDict = {
   bgChroma: 'クロマ',
   switchBg: '背景切替',
   recenter: '中央',
+  head9AxisLabel: '頭部9軸',
+  head9AxisMode9: '9軸',
+  head9AxisMode3: '3軸',
+  head9AxisActiveHint: 'このモデルで9軸頭部が有効です',
+  head9AxisFallbackHint: '9軸データ未対応のため3軸へ自動フォールバック中',
+  head9AxisOffHint: '標準の3軸頭部を使用中',
   zoomIn: '拡大',
   zoomOut: '縮小',
   mobileToolbar: 'モバイルツールバー',
@@ -1232,6 +1262,12 @@ const KO: TranslationDict = {
   bgChroma: '크로마',
   switchBg: '배경 전환',
   recenter: '중앙',
+  head9AxisLabel: '머리 9축',
+  head9AxisMode9: '9축',
+  head9AxisMode3: '3축',
+  head9AxisActiveHint: '이 모델에서 9축 머리 변형 활성화됨',
+  head9AxisFallbackHint: '9축 데이터가 없어 3축으로 자동 폴백 중',
+  head9AxisOffHint: '표준 3축 머리 사용 중',
   zoomIn: '확대',
   zoomOut: '축소',
   mobileToolbar: '모바일 도구 모음',

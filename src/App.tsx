@@ -90,6 +90,7 @@ const EMPTY_CAPABILITIES: RigCapabilities = {
   starryEyes: false,
   articulatedLegs: false,
   bust: false,
+  head9Axis: false,
 };
 
 const DEFAULT_PHYSICS_CONFIG: PhysicsConfig = {
@@ -273,6 +274,7 @@ export function App() {
     zoom: initialQueryRef.current.zoom ?? (getIsMobileViewport() ? 1.18 : 0.88),
     panX: initialQueryRef.current.panX ?? 0,
     panY: initialQueryRef.current.panY ?? (getIsMobileViewport() ? -0.02 : -0.06),
+    head9AxisEnabled: true,
   }));
 
   const [physicsConfig, setPhysicsConfig] = useState<PhysicsConfig>(() => ({
@@ -2380,6 +2382,37 @@ export function App() {
             >
               <Maximize2 className="w-3 h-3" />
               <span>{t.recenter}</span>
+            </button>
+
+            <div className="w-px h-4 mx-0.5" style={{ background: 'var(--hig-separator)' }} />
+
+            <button
+              type="button"
+              onClick={() =>
+                setRenderOptions((p) => ({
+                  ...p,
+                  head9AxisEnabled: !(p.head9AxisEnabled ?? true),
+                }))
+              }
+              disabled={!capabilities.head9Axis}
+              className={`md3-interactive px-2.5 h-7 rounded-full text-[11px] font-semibold flex items-center gap-1 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed transition-colors ${
+                capabilities.head9Axis && (renderOptions.head9AxisEnabled ?? true)
+                  ? 'bg-[#2E66E5] text-white shadow-sm'
+                  : 'hover:bg-black/5 dark:hover:bg-white/10'
+              }`}
+              title={
+                !capabilities.head9Axis
+                  ? t.head9AxisFallbackHint
+                  : (renderOptions.head9AxisEnabled ?? true)
+                    ? t.head9AxisActiveHint
+                    : t.head9AxisOffHint
+              }
+            >
+              <span>
+                {capabilities.head9Axis && (renderOptions.head9AxisEnabled ?? true)
+                  ? t.head9AxisMode9
+                  : t.head9AxisMode3}
+              </span>
             </button>
 
             <div className="w-px h-4 mx-0.5" style={{ background: 'var(--hig-separator)' }} />

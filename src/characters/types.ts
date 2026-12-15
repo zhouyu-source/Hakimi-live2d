@@ -1,4 +1,5 @@
 import type { Live2DPartMeta } from '../types/live2d';
+import type { RigHead9AxisConfig } from '../engine/head9Axis';
 
 declare const CHARACTER_ID_BRAND: unique symbol;
 
@@ -67,6 +68,8 @@ export interface RigCapabilities {
   readonly articulatedLegs: boolean;
   /** Torso layers carry a chest region that the local bust mesh-deform field can drive. */
   readonly bust: boolean;
+  /** True when the rig provides data-driven 9-axis head deformation (grids, angleOpacity, or zShift). */
+  readonly head9Axis: boolean;
 }
 
 /**
@@ -100,5 +103,6 @@ export interface ParsedRigManifest {
   readonly mouthCenter: readonly [number, number];
   readonly parts: Live2DPartMeta[];
   readonly bust: RigBustConfig | null;
+  readonly head9Axis: RigHead9AxisConfig | null;
   readonly capabilities: RigCapabilities;
 }

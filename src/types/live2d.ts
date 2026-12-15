@@ -1,4 +1,17 @@
 import type { CharacterId } from '../characters/types';
+import type { PartAngleOpacity, PartZShiftByAngleX } from '../engine/head9Axis';
+
+export type {
+  AngleOpacityAxisRule,
+  Head9AxisGridPose,
+  Head9AxisGridSet,
+  Head9AxisGroupDeform,
+  Head9AxisGroupId,
+  Head9AxisPoseKey,
+  PartAngleOpacity,
+  PartZShiftByAngleX,
+  RigHead9AxisConfig,
+} from '../engine/head9Axis';
 
 export type ParamId =
   | 'ParamAngleX'
@@ -108,6 +121,8 @@ export interface Live2DPartMeta {
   visible: boolean;
   opacity: number;
   clipBy?: string;
+  angleOpacity?: PartAngleOpacity;
+  zShiftByAngleX?: PartZShiftByAngleX;
 }
 
 export interface ExpressionPreset {
@@ -201,6 +216,7 @@ export interface RenderOptions {
   zoom: number;
   panX: number;
   panY: number;
+  head9AxisEnabled?: boolean;
 }
 
 export const PARAM_DEFINITIONS: ParamDefinition[] = [

@@ -31,6 +31,7 @@ export interface PetSyncState {
   /** Initial handoff flags sent on /api/pet/open; omitted on ongoing state:sync updates */
   webcamEnabled?: boolean;
   audioLipSyncEnabled?: boolean;
+  head9AxisEnabled?: boolean;
 }
 
 export interface PetLiveFrame {
