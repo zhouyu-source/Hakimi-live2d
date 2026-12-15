@@ -184,32 +184,55 @@ def sphere_project(
     return out_dx, out_dy
 
 
-def bangs_crown_field(x: float, y: float, ax: float, ay: float) -> Tuple[float, float]:
-    """前发颅冠统一连续场（5 瓣刘海共享）。"""
-    side_norm = clamp(abs(x - CX) / 92.0, 0.0, 1.25)
-    # 额前凸出 (+18px)，向两侧太阳穴平缓回落（保持远侧发冠稳贴太阳穴，不倒卷盖眼）
-    z_layer = 18.0 - 11.5 * (side_norm ** 1.7)
-    crown_t = smoothstep(135.0, 86.0, y)
-    z_layer -= 4.5 * crown_t
+def bangs_crown_field(
+    x: float,
+    y: float,
+    ax: float,
+    ay: float,
+    petal_depth_boost: float = 0.0,
+) -> Tuple[float, float]:
+    """
+    前发颅冠统一连续场（中间三瓣温和贴额，两侧包脸鬓发最凸出）：
+    - 发旋根部 (y < 110) 全部统一平滑衔接，拼缝极小；
+    - 中间三瓣 (hair_bangs_center / L / R) 紧贴额眉 (z_layer ≈ 14~16px)，沉稳不浮空；
+    - 两侧包脸鬓发 (hair_bangs_cheek_L / R) 随高度向下在太阳穴与脸颊处显著前凸 (+9.5px)，
+      形成蓬松包脸的最强立体视差层次，同时严实遮盖近侧太阳穴。
+    """
+    dx0 = x - CX
+    side_norm = clamp(abs(dx0) / 92.0, 0.0, 1.25)
+    # 发旋根部统一，向下至额角/脸颊(y=105..215)释放各瓣分层凸度（两侧鬓发最凸）
+    arch_y = smoothstep(96.0, 168.0, y) * (1.0 - 0.25 * smoothstep(225.0, 260.0, y))
+    crown_t = smoothstep(132.0, 86.0, y)
+
+    # 基础额面温和贴合，两侧鬓发通过 petal_depth_boost 在脸颊弧面凸出至最前层
+    z_layer = 15.0 - 9.5 * (side_norm ** 1.75) + petal_depth_boost * arch_y - 3.5 * crown_t
 
     dx, dy = sphere_project(
         x, y, z_layer, ax, ay,
         yaw_scale=0.95,
-        pitch_scale=0.95,
-        squeeze_weight=0.42,
-        persp_weight=0.55,
+        pitch_scale=0.92,
+        squeeze_weight=0.46,
+        persp_weight=0.58,
     )
 
     # 低头时头顶圆冠显著前压下沉展示饱满头顶；抬头时刘海轻盈上扬
     if ay < 0:
-        dy += (-ay) * (8.0 * crown_t + 3.2)
+        dy += (-ay) * (7.8 * crown_t + 3.0)
     elif ay > 0:
-        dy -= ay * (2.5 + 2.8 * crown_t)
+        dy -= ay * (2.4 + 2.6 * crown_t)
 
-    # 远侧包脸短鬓角下段轻贴侧脸轮廓，不侵入眼眶
-    far_side = smoothstep(0.45, 1.15, ((x - CX) * ax) / 76.0)
-    cheek_band = smoothstep(168.0, 240.0, y)
-    dx -= ax * far_side * (1.2 + 3.6 * cheek_band)
+    # 近侧太阳穴/耳前外沿稳稳撑住，把额角和耳前严实盖住又不显外扩膨胀
+    if abs(ax) > 1e-4:
+        turn_dir = 1.0 if ax > 0 else -1.0
+        abs_ax = abs(ax)
+        near_temple = smoothstep(0.32, 0.95, (-dx0 * turn_dir) / 72.0)
+        temple_y = smoothstep(105.0, 155.0, y) * (1.0 - smoothstep(235.0, 265.0, y))
+        dx -= turn_dir * abs_ax * near_temple * (5.5 * temple_y + 1.5)
+
+        # 远侧包脸鬓角下段轻贴远侧脸颊轮廓，不侵入眼眶
+        far_side = smoothstep(0.45, 1.12, (dx0 * turn_dir) / 76.0)
+        cheek_band = smoothstep(172.0, 242.0, y)
+        dx -= turn_dir * abs_ax * far_side * (1.2 + 3.2 * cheek_band)
 
     return dx, dy
 
@@ -221,20 +244,19 @@ def face_features_field(x: float, y: float, ax: float, ay: float, extra_z: float
     z_layer = 11.5 - 2.6 * (side_norm ** 2) + extra_z
     dx, dy = sphere_project(
         x, y, z_layer, ax, ay,
-        yaw_scale=0.92,
-        pitch_scale=0.96,
-        squeeze_weight=0.48,
-        persp_weight=0.45,
+        yaw_scale=0.90,
+        pitch_scale=0.80,   # 收敛上下俯仰幅度，避免抬头时嘴唇过度上飘拉长下巴
+        squeeze_weight=0.46,
+        persp_weight=0.44,
     )
 
-    # 抬头/低头额外强化仰俯视深度感，同时防止斜角远侧眼冲出眶外
+    # 抬头/低头柔和纵深补偿（严格控制嘴与下巴间距，保持萌系短下巴比例）
     if ay > 0:
-        lower_face = smoothstep(192.0, 244.0, y)
-        dy -= ay * (4.5 + 2.0 * lower_face)
+        dy -= ay * 1.4
         far = smoothstep(0.0, 0.9, ((x - CX) * ax) / 52.0)
-        dy += abs(ax) * ay * far * 2.0
+        dy += abs(ax) * ay * far * 1.8
     elif ay < 0:
-        dy += (-ay) * 4.2
+        dy += (-ay) * 2.8
 
     return dx, dy
 
@@ -242,9 +264,9 @@ def face_features_field(x: float, y: float, ax: float, ay: float, extra_z: float
 def face_base_field(x: float, y: float, ax: float, ay: float) -> Tuple[float, float]:
     """
     脸底专属非对称 3/4 侧颜重塑场：
-    - 脸中心稳立在颈柱上方 (dx ≈ +11px)，眼眶/颧骨远侧外缘稳稳包住远侧眼外角（安全留白 >= 8px）；
-    - 远侧颧骨以下柔顺内收出 3/4 立体侧颜弧，近侧脸颊拉直成干脆下颌斜线；
-    - 下巴底与脖子顶严密锁定不脱颈；
+    - 脸中心稳立在颈柱上方，眼眶/颧骨远侧外缘稳稳包住远侧眼外角（安全留白 >= 8px）；
+    - 远侧颧骨以下柔顺内收出精致 3/4 瓜子脸弧线，近侧下颌收直不显圆鼓；
+    - 抬头时下巴同步优雅上抬，避免嘴到下巴之间出现过长空白；
     - 额头上沿平滑融向前发冠场不露肉边。
     """
     side_norm = clamp(abs(x - CX) / FACE_HALF_W, 0.0, 1.2)
@@ -252,7 +274,7 @@ def face_base_field(x: float, y: float, ax: float, ay: float) -> Tuple[float, fl
     dx, dy = sphere_project(
         x, y, z_layer, ax, ay,
         yaw_scale=0.88,
-        pitch_scale=0.88,
+        pitch_scale=0.82,
         squeeze_weight=0.38,
         persp_weight=0.42,
     )
@@ -262,34 +284,34 @@ def face_base_field(x: float, y: float, ax: float, ay: float) -> Tuple[float, fl
     abs_ax = abs(ax)
     if abs_ax > 1e-4:
         far_w = smoothstep(0.32, 1.0, u_signed * turn_dir)
-        # 远侧眼眶/颧骨高度(y≈185..215)外撑包住远侧眼，防止远侧眼角戳出脸廓！
+        # 远侧眼眶/颧骨高度(y≈185..215)外撑包住远侧眼，防止远侧眼角戳出脸廓
         eye_orbit_y = smoothstep(168.0, 195.0, y) * (1.0 - smoothstep(214.0, 232.0, y))
-        dx += turn_dir * abs_ax * far_w * (7.5 * eye_orbit_y)
+        dx += turn_dir * abs_ax * far_w * (7.2 * eye_orbit_y)
 
-        # 远侧颧骨下方(y≈222..256)柔顺内收，勾勒动漫 3/4 立体脸颊线
-        lower_cheek_y = smoothstep(216.0, 236.0, y) * (1.0 - smoothstep(248.0, 262.0, y))
-        dx -= turn_dir * abs_ax * far_w * (4.2 * lower_cheek_y)
+        # 远侧颧骨下方(y≈218..258)柔顺内收，勾勒精致日系 3/4 侧颜弧
+        lower_cheek_y = smoothstep(214.0, 234.0, y) * (1.0 - smoothstep(248.0, 262.0, y))
+        dx -= turn_dir * abs_ax * far_w * (5.2 * lower_cheek_y)
 
-        # 近侧：侧颊线条适度内拉直成干脆下颌斜线，避免近侧显得臃肿
-        near_w = smoothstep(0.42, 1.0, -u_signed * turn_dir)
+        # 近侧：侧颊与下颌适度收直，消除大角度时近侧下颌圆鼓感
+        near_w = smoothstep(0.38, 1.0, -u_signed * turn_dir)
         cheek_y = smoothstep(180.0, 224.0, y) * (1.0 - smoothstep(240.0, 262.0, y))
-        jaw_y = smoothstep(218.0, 260.0, y)
-        dx += turn_dir * abs_ax * near_w * (8.5 * cheek_y + 5.8 * jaw_y)
+        jaw_y = smoothstep(215.0, 260.0, y)
+        dx += turn_dir * abs_ax * near_w * (9.5 * cheek_y + 7.2 * jaw_y)
 
         # 下巴尖柔和偏向转向侧，紧扣颈柱
         chin_tip = smoothstep(228.0, 262.0, y) * (1.0 - smoothstep(0.15, 0.78, abs(u_signed)))
-        dx += turn_dir * abs_ax * chin_tip * 5.2
+        dx += turn_dir * abs_ax * chin_tip * 5.8
 
-    # 抬头/低头下巴与下颌底塑造（防脱颈）
-    chin_band = smoothstep(215.0, 262.0, y)
+    # 抬头/低头下巴与下颌底塑造（核心：抬头时让下巴同步跟抬，防止拉出长下巴！）
+    chin_band = smoothstep(212.0, 262.0, y)
     if ay > 0:
-        # 抬头：下巴底端锚稳，下颌由 V 略圆润变 U（仰视下巴底视角）
-        dy = dy * (1.0 - 0.55 * chin_band) - ay * 4.2 * chin_band
-        dx += u_signed * ay * 4.2 * chin_band
+        # 抬头：下巴顺势上抬至约 -11px，紧贴嘴唇下方保持短下巴可爱比例
+        dy = dy * (1.0 - 0.12 * chin_band) - ay * 5.8 * chin_band
+        dx += u_signed * ay * 2.2 * chin_band
     elif ay < 0:
-        # 低头：下巴略微收尖下压至颈窝
-        dy = dy * (1.0 - 0.45 * chin_band) + (-ay) * 5.2 * chin_band
-        dx -= u_signed * (-ay) * 4.0 * chin_band
+        # 低头：下巴略收尖并轻压向颈窝
+        dy = dy * (1.0 - 0.35 * chin_band) + (-ay) * 4.2 * chin_band
+        dx -= u_signed * (-ay) * 3.8 * chin_band
 
     # 额头上沿平滑融向前发冠，确保永不从刘海顶边缘露肉色
     forehead_blend = smoothstep(155.0, 110.0, y)
@@ -428,37 +450,70 @@ def main() -> None:
         lambda ax, ay: (lambda x, y: face_base_field(x, y, ax, ay)),
     )
 
-    # 4) 5 瓣独立刘海（先拟合母网格，确保发冠完整连续）
-    for pid in (
-        "hair_bangs_center",
-        "hair_bangs_L",
-        "hair_bangs_R",
-        "hair_bangs_cheek_L",
-        "hair_bangs_cheek_R",
-    ):
+    # 4) 5 瓣独立刘海：中间三瓣温和贴额，两侧包脸鬓发最凸出（蓬松立体包脸层次）
+    bangs_boosts = {
+        "hair_bangs_center": 0.0,
+        "hair_bangs_L": 1.2,
+        "hair_bangs_R": 1.2,
+        "hair_bangs_cheek_L": 10.5,
+        "hair_bangs_cheek_R": 10.5,
+    }
+    for pid, boost in bangs_boosts.items():
         part_grids[pid] = build_grid_set(
             parts_by_id[pid]["bounds"],
-            lambda ax, ay: (lambda x, y: bangs_crown_field(x, y, ax, ay)),
+            lambda ax, ay, b_boost=boost: (lambda x, y: bangs_crown_field(x, y, ax, ay, petal_depth_boost=b_boost)),
         )
 
     # 5) 附属部件精准锚定到已拟合的母网格（杜绝任何逼近残差造成的缝隙！）
     cheek_L_bounds = parts_by_id["hair_bangs_cheek_L"]["bounds"]
     cheek_R_bounds = parts_by_id["hair_bangs_cheek_R"]["bounds"]
 
-    # 5.1 四角星发卡：锚点 (508, 156) 严格取自 hair_bangs_cheek_L 拟合网格 -> 0.000px 误差！
+    # 5.1 四角星发卡：锚点 (508, 156) 严格取自 hair_bangs_cheek_L 拟合网格，
+    #     并结合该点发丝局部切平面旋转角 + 3D 球面侧面透视压窄，真正随头发一起立体旋转！
     star_grid: Dict[str, Dict[str, List[float]]] = {}
     for key, ax, ay in POSES:
         ax_pt, ay_pt = 508.0, 156.0
         cdx, cdy = eval_part_grid_at_xy(part_grids["hair_bangs_cheek_L"], cheek_L_bounds, key, ax_pt, ay_pt)
-        scale_x = 1.0 - max(0.0, ax) * 0.22 + max(0.0, -ax) * 0.04
-        scale_y = 1.0 - abs(ay) * 0.05
-        star_grid[key] = fit_bezier_grid(
-            parts_by_id["star_hairpin"]["bounds"],
-            lambda x, y, cdx_=cdx, cdy_=cdy, sx=scale_x, sy=scale_y: (
-                cdx_ + (x - ax_pt) * (sx - 1.0),
-                cdy_ + (y - ay_pt) * (sy - 1.0),
-            ),
-        )
+
+        # 用有限差分采样 hair_bangs_cheek_L 在发卡附着点处的局部发丝倾角（切向旋转）
+        eps = 6.0
+        ux1, uy1 = eval_part_grid_at_xy(part_grids["hair_bangs_cheek_L"], cheek_L_bounds, key, ax_pt - eps, ay_pt)
+        ux2, uy2 = eval_part_grid_at_xy(part_grids["hair_bangs_cheek_L"], cheek_L_bounds, key, ax_pt + eps, ay_pt)
+        vx1, vy1 = eval_part_grid_at_xy(part_grids["hair_bangs_cheek_L"], cheek_L_bounds, key, ax_pt, ay_pt - eps)
+        vx2, vy2 = eval_part_grid_at_xy(part_grids["hair_bangs_cheek_L"], cheek_L_bounds, key, ax_pt, ay_pt + eps)
+        # 发丝纵轴 (0, 1) 变形后的切向偏转角
+        t_x = (vx2 - vx1) / (2.0 * eps)
+        t_y = 1.0 + (vy2 - vy1) / (2.0 * eps)
+        hair_rot = math.atan2(-t_x, t_y)
+        # 叠加 3D 球面滚转（右转抬头时向右上外缘顺旋、右转低头时向右下顺旋，使发卡紧贴发冠弧度）
+        rot_angle = hair_rot * 1.15 - ax * ay * 0.20 + ax * 0.12
+        cos_r = math.cos(rot_angle)
+        sin_r = math.sin(rot_angle)
+
+        # 远侧（ax > 0 右转）强透视压窄至 ~0.58 并略向头外侧靠齐，不再正面大面积遮挡远眼角
+        scale_x = 1.0 - max(0.0, ax) * 0.40 + max(0.0, -ax) * 0.05
+        scale_y = 1.0 - max(0.0, ax) * 0.06 - abs(ay) * 0.06
+        # 远侧微向外推 4.5px 让发卡稳稳贴在头冠侧沿而不侵入眼眶
+        out_nudge_x = max(0.0, ax) * 4.5
+        out_nudge_y = -ay * 2.5
+
+        def _star_fn(
+            x: float,
+            y: float,
+            cdx_=cdx + out_nudge_x,
+            cdy_=cdy + out_nudge_y,
+            sx=scale_x,
+            sy=scale_y,
+            cr=cos_r,
+            sr=sin_r,
+        ) -> Tuple[float, float]:
+            lx = (x - ax_pt) * sx
+            ly = (y - ay_pt) * sy
+            rx = lx * cr - ly * sr
+            ry = lx * sr + ly * cr
+            return cdx_ + rx - (x - ax_pt), cdy_ + ry - (y - ay_pt)
+
+        star_grid[key] = fit_bezier_grid(parts_by_id["star_hairpin"]["bounds"], _star_fn)
     part_grids["star_hairpin"] = star_grid
 
     # 5.2 呆毛：发旋根 (432, 95) 严格取自 hair_bangs_cheek_L 拟合网格 -> 0.000px 误差！
@@ -518,20 +573,21 @@ def main() -> None:
                 bite_x = -s_ * (2.6 * far_ + 1.4 * near_) * (1.0 - 0.65 * tip_w)
                 bite_y = (1.8 * abs(ax_) + 2.0 * max(0.0, -ay_)) * (1.0 - 0.55 * tip_w)
 
-                # 耳尖 3D 球面视角（位于发冠偏后一点，体现立体耳廓纵深）
+                # 耳尖 3D 球面视角（保持远侧猫耳在大角度时仍优雅露出一半立体耳廓，不过度埋没）
                 tip_dx, tip_dy = sphere_project(
-                    x, y, -4.0, ax_, ay_,
-                    yaw_scale=0.92,
-                    pitch_scale=0.95,
-                    squeeze_weight=0.72,
-                    persp_weight=0.85,
+                    x, y, 2.5, ax_, ay_,
+                    yaw_scale=0.86,
+                    pitch_scale=0.88,
+                    squeeze_weight=0.58,
+                    persp_weight=0.72,
                 )
-                tip_dx -= (x - ax0_) * far_ * 0.22 * tip_w
-                tip_dx += (x - ax0_) * near_ * 0.06 * tip_w
+                tip_dx -= (x - ax0_) * far_ * 0.14 * tip_w
+                tip_dx += s_ * far_ * 4.5 * tip_w
+                tip_dx += (x - ax0_) * near_ * 0.05 * tip_w
                 if ay_ < 0:
-                    tip_dy += (-ay_) * (8.0 + 4.0 * tip_w)
+                    tip_dy += (-ay_) * (6.5 + 3.5 * tip_w)
                 elif ay_ > 0:
-                    tip_dy -= ay_ * (2.5 * (1.0 - tip_w))
+                    tip_dy -= ay_ * (2.8 * (1.0 - 0.4 * tip_w))
 
                 return (
                     (root_dx + bite_x) * (1.0 - tip_w) + tip_dx * tip_w,
@@ -594,12 +650,54 @@ def main() -> None:
             bun_grid[key] = fit_bezier_grid(b, _bun_fn)
         part_grids[pid] = bun_grid
 
-    # 5.5 双耳 & 双耳环（耳环直接拷贝对应 ear 拟合网格在耳垂点的精确落点 -> 0.000px 误差！）
-    for pid, sign in (("ear_R", -1), ("ear_L", 1)):
-        part_grids[pid] = build_grid_set(
-            parts_by_id[pid]["bounds"],
-            lambda ax, ay, s=sign: (lambda x, y: ear_field(x, y, s, ax, ay)),
-        )
+    # 5.5 双耳 & 双耳环：
+    #     核心防脱耳穿帮：耳朵内根直接焊死在已拟合的 face_base 对应耳根轮廓上（并向脸内咬入 5px），
+    #     无论近侧还是远侧，耳朵永远紧贴脸颊、绝对不会裂开缝隙！
+    face_b = parts_by_id["face_base"]["bounds"]
+    for pid, sign, face_attach_x in (
+        ("ear_R", -1, face_b["x"] + 5.0),               # 画面左侧脸沿内侧
+        ("ear_L", 1, face_b["x"] + face_b["w"] - 5.0),  # 画面右侧脸沿内侧
+    ):
+        eb = parts_by_id[pid]["bounds"]
+        ear_grid_set: Dict[str, Dict[str, List[float]]] = {}
+        for key, ax, ay in POSES:
+            is_far = max(0.0, ax * sign)
+            is_near = max(0.0, -ax * sign)
+
+            def _ear_anchored_fn(
+                x: float,
+                y: float,
+                eb_=eb,
+                s_=sign,
+                fax_=face_attach_x,
+                k_=key,
+                ax_=ax,
+                ay_=ay,
+                far_=is_far,
+                near_=is_near,
+            ) -> Tuple[float, float]:
+                u = clamp((x - eb_["x"]) / max(1.0, eb_["w"]), 0.0, 1.0)
+                # u_outer = 0 为贴脸内根，1 为耳廓外缘
+                u_outer = u if s_ > 0 else (1.0 - u)
+                # 直接读取 face_base 拟合网格在该高度处的精确位移
+                fdx, fdy = eval_part_grid_at_xy(
+                    part_grids["face_base"],
+                    face_b,
+                    k_,
+                    fax_,
+                    clamp(y, face_b["y"] + 4.0, face_b["y"] + face_b["h"] - 4.0),
+                )
+                # 近侧：耳根咬紧脸颊绝不脱耳，外耳廓优雅露出展示立体耳廓
+                # 远侧：整只耳顺势往脸后内收并压窄躲进脸廓后
+                root_bite = s_ * (2.5 * near_ - 9.0 * far_)
+                outer_spread = s_ * (6.0 * near_ - 11.0 * far_) * u_outer
+                dx = fdx + root_bite + outer_spread
+                dy = fdy - ay_ * 1.8 * u_outer
+                return dx, dy
+
+            ear_grid_set[key] = fit_bezier_grid(eb, _ear_anchored_fn)
+        part_grids[pid] = ear_grid_set
+
     for pid, ear_id, sign, lx, ly in (
         ("earring_R", "ear_R", -1, 385.0, 226.0),
         ("earring_L", "ear_L", 1, 479.0, 226.0),
@@ -655,13 +753,19 @@ def main() -> None:
             lambda ax, ay, s=sign: (lambda x, y: back_hair_field(x, y, s, ax, ay)),
         )
 
-    # 6) 动态层级翻转（大幅背向转头时，远侧耳环退至侧发之后自然半遮挡）
+    # 6) 动态层级翻转 + 远侧耳环柔和淡收（大角度背向转头时，远侧耳环退至侧发后并柔和淡隐）
     for p in rig["parts"]:
         pid = p["id"]
         if pid == "earring_R":
             p["zShiftByAngleX"] = {"neg": -4, "pos": 0, "threshold": 15}
+            p["angleOpacity"] = {
+                "x": {"minOpacity": 0.35, "maxOpacity": 1.0, "fadeInStart": -29, "fadeInEnd": -16}
+            }
         elif pid == "earring_L":
             p["zShiftByAngleX"] = {"neg": 0, "pos": -4, "threshold": 15}
+            p["angleOpacity"] = {
+                "x": {"minOpacity": 0.35, "maxOpacity": 1.0, "fadeOutStart": 16, "fadeOutEnd": 29}
+            }
         else:
             p.pop("zShiftByAngleX", None)
             p.pop("angleOpacity", None)
@@ -735,7 +839,14 @@ def main() -> None:
     face_r_x = 494.3 + sample_part_at("face_base", "right", 494.3, 203.0)[0]
     eye_l_outer_x = 478.9 + l_right_edge
     star_cx = 508.0 + sample_part_at("star_hairpin", "right", 508.0, 156.0)[0]
-    print(f"  绝对 X 坐标：脸左沿={face_l_x:.1f} < 远眼外角={eye_l_outer_x:.1f} < 脸右沿={face_r_x:.1f} < 发卡中心={star_cx:.1f}")
+    print(f"  绝对 X 坐标(右转)：脸左沿={face_l_x:.1f} < 远眼外角={eye_l_outer_x:.1f} < 脸右沿={face_r_x:.1f} < 发卡中心={star_cx:.1f}")
+    # 左转(近侧为右侧)检查：耳朵必须咬进脸右沿，左包脸鬓角外沿必须盖住右太阳穴！
+    face_r_leftturn = 494.3 + sample_part_at("face_base", "left", 494.3, 214.0)[0]
+    ear_l_inner_leftturn = 467.4 + sample_part_at("ear_L", "left", 467.4, 214.0)[0]
+    cheek_l_outer_leftturn = 517.7 + sample_part_at("hair_bangs_cheek_L", "left", 517.7, 155.0)[0]
+    face_r_temple_leftturn = 494.3 + sample_part_at("face_base", "left", 494.3, 155.0)[0]
+    print(f"  防穿帮检查(左转)：耳内沿={ear_l_inner_leftturn:.1f} <= 脸右沿={face_r_leftturn:.1f} (咬入 {face_r_leftturn - ear_l_inner_leftturn:+.1f}px)")
+    print(f"  防露额检查(左转)：太阳穴脸沿={face_r_temple_leftturn:.1f} <= 鬓角外沿={cheek_l_outer_leftturn:.1f} (覆盖 {cheek_l_outer_leftturn - face_r_temple_leftturn:+.1f}px)")
 
     print("\n--- 关键拼缝误差检查（8 方向最大欧氏偏差）---")
     seam_pairs = [
