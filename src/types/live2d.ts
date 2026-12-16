@@ -24,6 +24,7 @@ export type ParamId =
   | 'ParamEyeBallX'
   | 'ParamEyeBallY'
   | 'ParamEyeStarry'
+  | 'ParamEyeBlank'
   | 'ParamBrowLY'
   | 'ParamBrowRY'
   | 'ParamBrowLAngle'
@@ -35,6 +36,7 @@ export type ParamId =
   | 'ParamMouthFunnel'
   | 'ParamMouthPucker'
   | 'ParamMouthX'
+  | 'ParamMouthDrool'
   | 'ParamCheekPuff'
   | 'ParamCheek'
   | 'ParamBodyAngleX'
@@ -44,6 +46,15 @@ export type ParamId =
   | 'ParamArmR'
   | 'ParamLegSpread'
   | 'ParamLegStep'
+  | 'ParamStepShiftX'
+  | 'ParamStepBounceY'
+  | 'ParamHipSwayX'
+  | 'ParamLegLStepX'
+  | 'ParamLegRStepX'
+  | 'ParamLegLLift'
+  | 'ParamLegRLift'
+  | 'ParamArmElbowL'
+  | 'ParamArmElbowR'
   | 'ParamBreath'
   | 'ParamCatEarGlow'
   // Live2D Physics3 Multi-Stage Pendulum Outputs
@@ -233,6 +244,7 @@ export const PARAM_DEFINITIONS: ParamDefinition[] = [
   { id: 'ParamEyeBallX', label: 'Gaze X', labelZh: '视线水平', group: 'eyes', min: -1, max: 1, defaultValue: 0, step: 0.01 },
   { id: 'ParamEyeBallY', label: 'Gaze Y', labelZh: '视线垂直', group: 'eyes', min: -1, max: 1, defaultValue: 0, step: 0.01 },
   { id: 'ParamEyeStarry', label: 'Starry Eyes', labelZh: '星星眼', group: 'eyes', min: 0, max: 1, defaultValue: 0, step: 0.01 },
+  { id: 'ParamEyeBlank', label: 'Blank Eyes', labelZh: '白眼', group: 'eyes', min: 0, max: 1, defaultValue: 0, step: 0.01 },
 
   // Brows
   { id: 'ParamBrowLY', label: 'Left Brow Y', labelZh: '左眉高低', group: 'brows', min: -1, max: 1, defaultValue: 0, step: 0.01 },
@@ -248,6 +260,7 @@ export const PARAM_DEFINITIONS: ParamDefinition[] = [
   { id: 'ParamMouthFunnel', label: 'Mouth Funnel', labelZh: '圆唇 (O)', group: 'mouth', min: 0, max: 1, defaultValue: 0, step: 0.01 },
   { id: 'ParamMouthPucker', label: 'Mouth Pucker', labelZh: '嘟嘴 (U)', group: 'mouth', min: 0, max: 1, defaultValue: 0, step: 0.01 },
   { id: 'ParamMouthX', label: 'Mouth X', labelZh: '嘴角偏移', group: 'mouth', min: -1, max: 1, defaultValue: 0, step: 0.01 },
+  { id: 'ParamMouthDrool', label: 'Mouth Drool', labelZh: '流口水', group: 'mouth', min: 0, max: 1, defaultValue: 0, step: 0.01 },
   { id: 'ParamCheekPuff', label: 'Cheek Puff', labelZh: '鼓腮', group: 'mouth', min: 0, max: 1, defaultValue: 0, step: 0.01 },
   { id: 'ParamCheek', label: 'Cheek Blush', labelZh: '脸颊红晕', group: 'mouth', min: 0, max: 1, defaultValue: 0.22, step: 0.01 },
 
@@ -290,6 +303,15 @@ export const PARAM_DEFINITIONS: ParamDefinition[] = [
   { id: 'ParamTailSway', label: 'Whale Tail', labelZh: '鲸鱼尾摆', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
   { id: 'ParamBustX', label: 'Bust Sway', labelZh: '胸部左右摇', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
   { id: 'ParamBustY', label: 'Bust Bounce', labelZh: '胸部上下摇', group: 'physics', min: -1.2, max: 1.2, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
+  { id: 'ParamStepShiftX', label: 'Step Shift X', labelZh: '摆步重心横移', group: 'physics', min: -1.5, max: 1.5, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
+  { id: 'ParamStepBounceY', label: 'Step Bounce Y', labelZh: '摆步踩点弹跳', group: 'physics', min: -1.5, max: 1.5, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
+  { id: 'ParamHipSwayX', label: 'Hip Sway X', labelZh: '摆步顶胯', group: 'physics', min: -1.5, max: 1.5, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
+  { id: 'ParamLegLStepX', label: 'Left Foot X', labelZh: '左脚横步', group: 'physics', min: -1.5, max: 1.5, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
+  { id: 'ParamLegRStepX', label: 'Right Foot X', labelZh: '右脚横步', group: 'physics', min: -1.5, max: 1.5, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
+  { id: 'ParamLegLLift', label: 'Left Foot Lift', labelZh: '左脚抬步', group: 'physics', min: 0, max: 1.5, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
+  { id: 'ParamLegRLift', label: 'Right Foot Lift', labelZh: '右脚抬步', group: 'physics', min: 0, max: 1.5, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
+  { id: 'ParamArmElbowL', label: 'Left Elbow Flex', labelZh: '左肘摆弧', group: 'physics', min: -1, max: 1, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
+  { id: 'ParamArmElbowR', label: 'Right Elbow Flex', labelZh: '右肘摆弧', group: 'physics', min: -1, max: 1, defaultValue: 0, step: 0.01, readOnlyPhysics: true },
 ];
 
 export function createDefaultParams(): ParamValues {
@@ -322,6 +344,7 @@ export const EXPRESSION_PRESETS: ExpressionPreset[] = [
       ParamEyeLSmile: 0,
       ParamEyeRSmile: 0,
       ParamEyeStarry: 0,
+      ParamEyeBlank: 0,
       ParamBrowLY: 0,
       ParamBrowRY: 0,
       ParamBrowLAngle: 0,
@@ -333,6 +356,7 @@ export const EXPRESSION_PRESETS: ExpressionPreset[] = [
       ParamMouthFunnel: 0,
       ParamMouthPucker: 0,
       ParamMouthX: 0,
+      ParamMouthDrool: 0,
       ParamCheekPuff: 0,
       ParamCheek: 0.22,
       ParamCatEarGlow: 0.9,
@@ -350,6 +374,7 @@ export const EXPRESSION_PRESETS: ExpressionPreset[] = [
       ParamEyeLSmile: 0.72,
       ParamEyeRSmile: 0.72,
       ParamEyeStarry: 0.35,
+      ParamEyeBlank: 0,
       ParamBrowLY: 0.45,
       ParamBrowRY: 0.45,
       ParamBrowLAngle: 0.22,
@@ -361,6 +386,7 @@ export const EXPRESSION_PRESETS: ExpressionPreset[] = [
       ParamMouthFunnel: 0.1,
       ParamMouthPucker: 0,
       ParamMouthX: 0,
+      ParamMouthDrool: 0,
       ParamCheekPuff: 0,
       ParamCheek: 0.85,
       ParamCatEarGlow: 1.38,
@@ -378,6 +404,7 @@ export const EXPRESSION_PRESETS: ExpressionPreset[] = [
       ParamEyeLSmile: 0,
       ParamEyeRSmile: 0,
       ParamEyeStarry: 0,
+      ParamEyeBlank: 0,
       ParamBrowLY: -0.35,
       ParamBrowRY: -0.35,
       ParamBrowLAngle: -0.45,
@@ -389,6 +416,7 @@ export const EXPRESSION_PRESETS: ExpressionPreset[] = [
       ParamMouthFunnel: 0,
       ParamMouthPucker: 0.18,
       ParamMouthX: 0,
+      ParamMouthDrool: 0,
       ParamCheekPuff: 0,
       ParamCheek: 0.1,
       ParamCatEarGlow: 1.05,
@@ -406,6 +434,7 @@ export const EXPRESSION_PRESETS: ExpressionPreset[] = [
       ParamEyeLSmile: 1.0,
       ParamEyeRSmile: 0.4,
       ParamEyeStarry: 0.25,
+      ParamEyeBlank: 0,
       ParamBrowLY: 0.22,
       ParamBrowRY: 0.45,
       ParamBrowLAngle: 0.32,
@@ -417,6 +446,7 @@ export const EXPRESSION_PRESETS: ExpressionPreset[] = [
       ParamMouthFunnel: 0,
       ParamMouthPucker: 0,
       ParamMouthX: 0.45,
+      ParamMouthDrool: 0,
       ParamCheekPuff: 0,
       ParamCheek: 0.72,
       ParamCatEarGlow: 1.28,
@@ -434,6 +464,7 @@ export const EXPRESSION_PRESETS: ExpressionPreset[] = [
       ParamEyeLSmile: 0.12,
       ParamEyeRSmile: 0.12,
       ParamEyeStarry: 0,
+      ParamEyeBlank: 0,
       ParamBrowLY: -0.28,
       ParamBrowRY: -0.28,
       ParamBrowLAngle: 0.45,
@@ -445,6 +476,7 @@ export const EXPRESSION_PRESETS: ExpressionPreset[] = [
       ParamMouthFunnel: 0.78,
       ParamMouthPucker: 0.55,
       ParamMouthX: 0,
+      ParamMouthDrool: 0,
       ParamCheekPuff: 0,
       ParamCheek: 0.52,
       ParamCatEarGlow: 0.32,
@@ -462,6 +494,7 @@ export const EXPRESSION_PRESETS: ExpressionPreset[] = [
       ParamEyeLSmile: 0.25,
       ParamEyeRSmile: 0.25,
       ParamEyeStarry: 0,
+      ParamEyeBlank: 0,
       ParamBrowLY: 0.2,
       ParamBrowRY: 0.2,
       ParamBrowLAngle: 0.55,
@@ -473,6 +506,7 @@ export const EXPRESSION_PRESETS: ExpressionPreset[] = [
       ParamMouthFunnel: 0.4,
       ParamMouthPucker: 0.95,
       ParamMouthX: -0.25,
+      ParamMouthDrool: 0,
       ParamCheekPuff: 0.92,
       ParamCheek: 1.0,
       ParamCatEarGlow: 0.72,
@@ -490,6 +524,7 @@ export const EXPRESSION_PRESETS: ExpressionPreset[] = [
       ParamEyeLSmile: 0.15,
       ParamEyeRSmile: 0.15,
       ParamEyeStarry: 1.0,
+      ParamEyeBlank: 0,
       ParamBrowLY: 0.9,
       ParamBrowRY: 0.9,
       ParamBrowLAngle: 0.35,
@@ -501,6 +536,7 @@ export const EXPRESSION_PRESETS: ExpressionPreset[] = [
       ParamMouthFunnel: 0.92,
       ParamMouthPucker: 0.45,
       ParamMouthX: 0,
+      ParamMouthDrool: 0,
       ParamCheekPuff: 0,
       ParamCheek: 0.58,
       ParamCatEarGlow: 1.5,
@@ -518,6 +554,7 @@ export const EXPRESSION_PRESETS: ExpressionPreset[] = [
       ParamEyeLSmile: 0.45,
       ParamEyeRSmile: 0.45,
       ParamEyeStarry: 0,
+      ParamEyeBlank: 0,
       ParamBrowLY: 0.32,
       ParamBrowRY: -0.22,
       ParamBrowLAngle: -0.35,
@@ -529,9 +566,40 @@ export const EXPRESSION_PRESETS: ExpressionPreset[] = [
       ParamMouthFunnel: 0,
       ParamMouthPucker: 0,
       ParamMouthX: 0.72,
+      ParamMouthDrool: 0,
       ParamCheekPuff: 0,
       ParamCheek: 0.32,
       ParamCatEarGlow: 1.2,
+    },
+  },
+  {
+    id: 'drool',
+    name: 'Drool',
+    nameZh: '流口水',
+    accent: '#38BDF8',
+    description: '白眼放空（无眉无眨眼）+ 呆滞张嘴流口水 · DROOL',
+    params: {
+      ParamEyeLOpen: 1.0,
+      ParamEyeROpen: 1.0,
+      ParamEyeLSmile: 0,
+      ParamEyeRSmile: 0,
+      ParamEyeStarry: 0,
+      ParamEyeBlank: 1.0,
+      ParamBrowLY: 0,
+      ParamBrowRY: 0,
+      ParamBrowLAngle: 0,
+      ParamBrowRAngle: 0,
+      ParamBrowLForm: 0,
+      ParamBrowRForm: 0,
+      ParamMouthOpenY: 0.62,
+      ParamMouthForm: 0,
+      ParamMouthFunnel: 0,
+      ParamMouthPucker: 0,
+      ParamMouthX: 0,
+      ParamMouthDrool: 1.0,
+      ParamCheekPuff: 0,
+      ParamCheek: 0.58,
+      ParamCatEarGlow: 0.56,
     },
   },
 ];

@@ -94,6 +94,7 @@ const EXPR_INTENT_KEYWORDS: Record<string, string> = {
   shy: 'shy pout blush 害羞 鼓腮 脸红 嘟嘴',
   surprised: 'surprised starry wow 惊喜 惊讶 星星眼 星芒',
   smug: 'smug grin 得意 坏笑 自信',
+  drool: 'drool blank white eye mouth 白眼 流口水 口水 放空 呆滞 馋',
 };
 
 function scoreCommand(item: CommandItem, query: string): number {

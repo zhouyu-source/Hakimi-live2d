@@ -72,6 +72,9 @@ export const PartRole = {
   STAR_FLOAT: 61,
   STAR_CHARM: 62,
   EARRING: 63,
+  MOUTH_DROOL_OPEN: 64,
+  MOUTH_DROOL: 65,
+  EYE_BLANK: 66,
 } as const;
 
 export type PartRole = (typeof PartRole)[keyof typeof PartRole];
@@ -107,6 +110,9 @@ export function classifyPartRole(meta: Pick<Live2DPartMeta, 'id' | 'group'>): {
     if (id.startsWith('eye_L_closed') || id.startsWith('eye_R_closed')) {
       return { role: PartRole.EYE_CLOSED, sideSign, isExactId: id === 'eye_L_closed' || id === 'eye_R_closed' };
     }
+    if (id.startsWith('eye_L_blank') || id.startsWith('eye_R_blank')) {
+      return { role: PartRole.EYE_BLANK, sideSign, isExactId: id === 'eye_L_blank' || id === 'eye_R_blank' };
+    }
     if (id.startsWith('eye_L_sclera') || id.startsWith('eye_R_sclera')) {
       return { role: PartRole.EYE_SCLERA, sideSign, isExactId: id === 'eye_L_sclera' || id === 'eye_R_sclera' };
     }
@@ -140,6 +146,8 @@ export function classifyPartRole(meta: Pick<Live2DPartMeta, 'id' | 'group'>): {
       return { role: PartRole.MOUTH_CLOSED, sideSign: 0, isExactId: id === 'mouth_closed' };
     }
     if (id.startsWith('mouth_pout')) return { role: PartRole.MOUTH_POUT, sideSign: 0, isExactId: id === 'mouth_pout' };
+    if (id.startsWith('mouth_drool_open')) return { role: PartRole.MOUTH_DROOL_OPEN, sideSign: 0, isExactId: id === 'mouth_drool_open' };
+    if (id.startsWith('mouth_drool')) return { role: PartRole.MOUTH_DROOL, sideSign: 0, isExactId: id === 'mouth_drool' };
     if (id.startsWith('mouth_cavity') || id.startsWith('mouth_lip_open')) {
       return { role: PartRole.MOUTH_CAVITY, sideSign: 0, isExactId: id === 'mouth_cavity' || id === 'mouth_lip_open' };
     }
@@ -361,10 +369,13 @@ export function isHeadAttachedRole(role: PartRole): boolean {
     case PartRole.EYE_LASHES_LOWER:
     case PartRole.EYE_CREASE:
     case PartRole.EYE_CLOSED:
+    case PartRole.EYE_BLANK:
     case PartRole.EYE_GENERIC:
     case PartRole.BROW:
     case PartRole.MOUTH_CLOSED:
     case PartRole.MOUTH_POUT:
+    case PartRole.MOUTH_DROOL_OPEN:
+    case PartRole.MOUTH_DROOL:
     case PartRole.MOUTH_CAVITY:
     case PartRole.MOUTH_TEETH:
     case PartRole.MOUTH_TONGUE:

@@ -482,6 +482,7 @@ export function deriveRigCapabilities(
   let whaleTail = false;
   let headFins = false;
   let starryEyes = false;
+  let droolMouth = false;
   let articulatedLegs = false;
   let hasPartHead9Axis = false;
 
@@ -492,6 +493,7 @@ export function deriveRigCapabilities(
     if (id.startsWith('whale_tail')) whaleTail = true;
     if (id.startsWith('head_fin')) headFins = true;
     if (id.endsWith('_starry')) starryEyes = true;
+    if (id === 'mouth_drool') droolMouth = true;
     if (id === 'leg_L' || id === 'leg_R') articulatedLegs = true;
     if (p.angleOpacity || p.zShiftByAngleX) hasPartHead9Axis = true;
   }
@@ -503,6 +505,7 @@ export function deriveRigCapabilities(
     headFins,
     catEars,
     starryEyes,
+    droolMouth,
     articulatedLegs,
     bust: bust !== null && bust.amount > 0,
     head9Axis: head9Axis !== null || hasPartHead9Axis,
