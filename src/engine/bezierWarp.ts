@@ -129,10 +129,17 @@ interface PendulumNodeState {
 export class MultiPendulumChain {
   private nodes: PendulumNodeState[];
   private configs: PendulumNodeConfig[];
+  private readonly softMaxOut: number;
+  private readonly hardMaxOut: number;
 
-  constructor(configs: PendulumNodeConfig[]) {
+  constructor(
+    configs: PendulumNodeConfig[],
+    limits?: { softMaxOut?: number; hardMaxOut?: number }
+  ) {
     this.configs = configs;
     this.nodes = configs.map(() => ({ angle: 0, vel: 0, prevAngle: 0 }));
+    this.softMaxOut = limits?.softMaxOut ?? 1.25;
+    this.hardMaxOut = limits?.hardMaxOut ?? 1.35;
   }
 
   public reset(): void {
@@ -175,8 +182,8 @@ export class MultiPendulumChain {
     dampingMult = 1,
     out: Float32Array | number[]
   ): void {
-    const softMaxOut = 1.25;
-    const hardMaxOut = 1.35;
+    const softMaxOut = this.softMaxOut;
+    const hardMaxOut = this.hardMaxOut;
     let parentAccel = rootImpulse;
     let parentAngle = targetAngle;
 
@@ -254,7 +261,9 @@ export class MultiPendulumChain {
   }
 
   public getOutputs(): number[] {
-    return this.nodes.map((n, i) => Math.max(-1.35, Math.min(1.35, n.angle * this.configs[i].scale)));
+    return this.nodes.map((n, i) =>
+      Math.max(-this.hardMaxOut, Math.min(this.hardMaxOut, n.angle * this.configs[i].scale))
+    );
   }
 }
 

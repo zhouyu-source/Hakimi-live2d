@@ -22,10 +22,14 @@ export class Live2DPhysicsEngine {
     { length: 0.80, reaction: 1.38, damping: 3.15, stiffness: 34, scale: 1.22 },
   ]);
 
-  private hairSideChain = new MultiPendulumChain([
-    { length: 0.92, reaction: 1.28, damping: 3.35, stiffness: 34, scale: 1.04 },
-    { length: 1.28, reaction: 1.48, damping: 2.55, stiffness: 25, scale: 1.34 },
-  ]);
+  // 胸前两侧垂发专享更宽广的摆动软/硬限位，大幅甩头或摆步时不撞限位卡停
+  private hairSideChain = new MultiPendulumChain(
+    [
+      { length: 0.92, reaction: 1.28, damping: 3.35, stiffness: 34, scale: 1.04 },
+      { length: 1.28, reaction: 1.48, damping: 2.55, stiffness: 25, scale: 1.34 },
+    ],
+    { softMaxOut: 2.05, hardMaxOut: 2.55 }
+  );
 
   private hairBackChain = new MultiPendulumChain([
     { length: 1.15, reaction: 0.92, damping: 5.0, stiffness: 38, scale: 0.85 },

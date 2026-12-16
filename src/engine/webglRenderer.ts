@@ -1231,12 +1231,15 @@ export class Live2DWebGLRenderer {
     const t = Math.max(0, (vNorm - 0.24) / 0.76);
     const midW = Math.pow(t, 1.35) * Math.sin(t * Math.PI * 0.88);
     const tipW = Math.pow(t, 1.58);
-    const midSway = (p.ParamHairFront * 4.8 + p.ParamHairSide1 * 4.6) * midW * asym;
-    const tipSway = (p.ParamHairFront * 8.4 + p.ParamHairSide1 * 7.6 + p.ParamHairSide2 * 9.2) * tipW * asym;
-    const outwardLift = sideSign * (breath * 1.4 + Math.abs(p.ParamHairSide2) * 2.0) * tipW;
+    // 胸前垂发限位放宽至 ±2.55 后，对其耦合到包脸鬓发的信号做软压缩，保持鬓发克制晃动不外飘
+    const side1Capped = Math.tanh(p.ParamHairSide1);
+    const side2Capped = Math.tanh(p.ParamHairSide2);
+    const midSway = (p.ParamHairFront * 4.8 + side1Capped * 4.6) * midW * asym;
+    const tipSway = (p.ParamHairFront * 8.4 + side1Capped * 7.6 + side2Capped * 9.2) * tipW * asym;
+    const outwardLift = sideSign * (breath * 1.4 + Math.abs(side2Capped) * 2.0) * tipW;
     this.tmpX = midSway + tipSway + outwardLift;
     this.tmpY = -Math.abs(tipSway) * 0.11;
-    this.tmpAngle = (p.ParamHairFront * 0.032 + p.ParamHairSide1 * 0.034 - azRad * 0.068) * Math.pow(t, 1.32);
+    this.tmpAngle = (p.ParamHairFront * 0.032 + side1Capped * 0.034 - azRad * 0.068) * Math.pow(t, 1.32);
   }
 
   /**
